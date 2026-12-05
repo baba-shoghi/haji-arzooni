@@ -127,13 +127,15 @@
     panel.setFabLabel(pdp ? `مقایسه «${pdp.name}»` : 'مقایسه قیمت');
   }
   let scheduled = false;
-  new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      refresh();
-    });
-  }).observe(document.body, { childList: true, subtree: true });
-  refresh();
+  panel.pageSettled.then(() => {
+    new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        refresh();
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+    refresh();
+  });
 })();

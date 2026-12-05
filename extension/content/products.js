@@ -38,7 +38,7 @@
 
   // SPA navigation: re-check as the page changes.
   let scheduled = false;
-  new MutationObserver(() => {
+  panel.pageSettled.then(() => new MutationObserver(() => {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => {
@@ -46,6 +46,6 @@
       addTitleButton();
       panel.setFabLabel(isProductPage() ? 'مقایسه قیمت این کالا' : 'مقایسه قیمت');
     });
-  }).observe(document.body, { childList: true, subtree: true });
-  addTitleButton();
+  }).observe(document.body, { childList: true, subtree: true }));
+  panel.pageSettled.then(addTitleButton);
 })();

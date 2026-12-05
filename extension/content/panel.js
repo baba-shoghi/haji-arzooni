@@ -10,6 +10,25 @@
   let fab = null;
   let fabLabel = null;
 
+  // Our UI lives in its own host on <html>, never inside <body>: sites built with React/Next
+  // (Snappfood, Okala…) hydrate <body>, and extra nodes there before hydration finished
+  // left Snappfood's menu stuck on its loading spinner.
+  let host = null;
+  function uiHost() {
+    if (!host || !host.isConnected) {
+      host = document.createElement('gc-root');
+      host.style.all = 'initial';
+      document.documentElement.append(host);
+    }
+    return host;
+  }
+  /** Resolve once the page has loaded and gone idle (after the site's own hydration). */
+  const pageSettled = new Promise((resolve) => {
+    const go = () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => resolve(), { timeout: 2000 }), 800);
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  });
+
   function close() {
     if (!panel) return;
     const p = panel;
@@ -31,7 +50,7 @@
     frame.src = chrome.runtime.getURL('popup/popup.html') + '?' + params;
     frame.title = 'مقایسه قیمت';
     panel.append(frame);
-    document.body.append(panel);
+    uiHost().append(panel);
     requestAnimationFrame(() => requestAnimationFrame(() => panel?.classList.add('gc-open')));
   }
 
@@ -42,17 +61,20 @@
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
 
   /** Floating button; onClick decides what to open. */
-  function mountFab(onClick) {
+  async function mountFab(onClick) {
     if (fab || window !== window.top) return;
+    fab = true; // reserve
+    await pageSettled;
     fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'gc-fab';
     fab.innerHTML = `<span class="gc-ping"><span></span><span></span></span>${BAG}<span class="gc-fab-label">مقایسه قیمت</span>`;
     fabLabel = fab.querySelector('.gc-fab-label');
     fab.addEventListener('click', () => (panel ? close() : onClick()));
-    document.body.append(fab);
+    uiHost().append(fab);
   }
   function setFabLabel(text) {
+    if (!fabLabel) return;
     if (fabLabel && fabLabel.textContent !== text) fabLabel.textContent = text;
   }
 
@@ -121,5 +143,5 @@
     return b;
   }
 
-  globalThis.gcPanel = { open, close, mountFab, setFabLabel, isOpen: () => !!panel, probe, whenVisible, iconButton };
+  globalThis.gcPanel = { open, close, mountFab, setFabLabel, isOpen: () => !!panel, probe, whenVisible, iconButton, pageSettled };
 })();
