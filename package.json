@@ -1,9 +1,9 @@
 {
-  "name": "arzoon",
+  "name": "haji-arzooni",
   "version": "0.5.6",
   "private": true,
   "type": "module",
-  "description": "Arzoon — compare live grocery and electronics prices across Iranian online stores, for your location, per kilo.",
+  "description": "Haji Arzooni — compare live grocery and electronics prices across Iranian online stores, for your location, per kilo.",
   "scripts": {
     "test": "node --test test/",
     "try": "node scripts/try.mjs",
@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/baba-shoghi/arzoon.git"
+    "url": "https://github.com/baba-shoghi/haji-arzooni.git"
   },
   "keywords": [
     "chrome-extension",

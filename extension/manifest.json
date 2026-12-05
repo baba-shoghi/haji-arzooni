@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "مقایسه قیمت سوپرمارکت",
-  "short_name": "مقایسه قیمت",
+  "name": "حاجی ارزونی — مقایسه قیمت",
+  "short_name": "حاجی ارزونی",
   "version": "0.5.6",
   "description": "مقایسه قیمت سوپرمارکت و کالای دیجیتال (دیجی‌کالا، تکنولایف، اسنپ‌شاپ)",
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "مقایسه قیمت",
+    "default_title": "حاجی ارزونی",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
