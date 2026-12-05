@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "مقایسه قیمت سوپرمارکت",
+  "short_name": "مقایسه قیمت",
+  "version": "0.1.0",
+  "description": "مقایسه قیمت میوه، تره‌بار و لبنیات بین اسنپ‌مارکت، اکالا و دیجی‌کالا سوپرمارکت برای لوکیشن شما",
+  "action": { "default_popup": "popup/popup.html", "default_title": "مقایسه قیمت" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "cookies", "contextMenus", "geolocation"],
+  "host_permissions": [
+    "https://svc.snapp.market/*",
+    "https://snapp.market/*",
+    "https://apigateway.okala.com/*",
+    "https://*.okala.com/*",
+    "https://api.digikala.com/*",
+    "https://*.digikala.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://snapp.market/*"],
+      "js": ["content/snapp.js"],
+      "css": ["content/snapp.css"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["popup/popup.html", "popup/*", "core/*", "core/providers/*"], "matches": ["https://snapp.market/*"] }
+  ]
+}

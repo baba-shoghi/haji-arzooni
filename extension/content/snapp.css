@@ -1,0 +1,41 @@
+.gc-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 88px;
+  z-index: 2147483000;
+  font: 600 13px/1 Vazirmatn, Tahoma, sans-serif;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #0f8a4b;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.gc-panel {
+  position: fixed;
+  left: 16px;
+  bottom: 136px;
+  z-index: 2147483000;
+  width: min(440px, calc(100vw - 32px));
+  height: min(640px, calc(100vh - 160px));
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.gc-panel iframe { width: 100%; height: 100%; border: 0; }
+.gc-close {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}

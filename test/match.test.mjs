@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseSize, normalizeText, unitPrice } from '../extension/core/normalize.js';
+import { parseLine, relevance, rankProducts, costFor } from '../extension/core/match.js';
+
+test('normalizes Persian digits, ZWNJ and Arabic letters', () => {
+  assert.equal(normalizeText('گوجه‌فرنگی ۱.۵ كيلو'), 'گوجه فرنگی 1.5 کیلو');
+});
+
+test('parses sizes', () => {
+  assert.deepEqual(pick(parseSize('ماست پرچرب پاک 900 گرمی')), { kind: 'mass', value: 900 });
+  assert.deepEqual(pick(parseSize('سیب زمینی 1.5 کیلوگرمی')), { kind: 'mass', value: 1500 });
+  assert.deepEqual(pick(parseSize('شیر پر چرب میهن حجم 1 لیتر بسته 4 عددی')), { kind: 'volume', value: 4000 });
+  assert.deepEqual(pick(parseSize('مایع 500 میلی‌لیتر')), { kind: 'volume', value: 500 });
+  assert.deepEqual(pick(parseSize('پنیر سفید مثلثی روزانه 16 عددی')), { kind: 'count', value: 16 });
+  assert.deepEqual(pick(parseSize('خیار گلخانه‌ای Fresh مقدار 1 کیلوگرم')), { kind: 'mass', value: 1000 });
+  assert.deepEqual(pick(parseSize('ماست پر چرب کفیر مقدار 1400 گرم')), { kind: 'mass', value: 1400 });
+  assert.deepEqual(pick(parseSize('گوجه فرنگی زیتونی 1 بسته')), { kind: null, value: 0 });
+});
+
+test('parses list lines', () => {
+  const l = parseLine('2 کیلو گوجه فرنگی');
+  assert.equal(l.query, 'گوجه فرنگی');
+  assert.deepEqual(l.qty, { kind: 'mass', value: 2000 });
+  assert.deepEqual(parseLine('3 تا ماست').qty, { kind: 'count', value: 3 });
+});
+
+test('relevance rejects products where the item is only a flavor', () => {
+  const t = parseLine('ماست').tokens;
+  assert.equal(relevance(t, 'ماست پرچرب پاک 900 گرمی'), 1);
+  assert.equal(relevance(t, 'چیپس ماست و ریحان مزمز - 65 گرم'), 0);
+  assert.equal(relevance(parseLine('خیار').tokens, 'مایع دستشویی کرمی داو با رایحه چای سبز و خیار'), 0);
+  assert.equal(relevance(parseLine('خیار').tokens, 'خیار شور ویژه بیژن - 660 گرم'), 0);
+  assert.equal(relevance(parseLine('خیار شور').tokens, 'خیار شور ویژه بیژن - 660 گرم'), 1);
+  assert.equal(relevance(parseLine('گوجه فرنگی').tokens, 'رب گوجه فرنگی روژین مقدار 800 گرم'), 0);
+  assert.equal(relevance(parseLine('سیب').tokens, 'سیب زمینی 1 کیلوگرمی'), 0);
+  assert.equal(relevance(parseLine('ماست پرچرب').tokens, 'ماست پر چرب کاله - 1.8 کیلوگرم'), 1);
+});
+
+test('ranks by unit price and costs quantity', () => {
+  const parsed = parseLine('2 کیلو سیب زمینی');
+  const ranked = rankProducts(
+    [
+      { title: 'سیب زمینی 1 کیلوگرمی', price: 198000 },
+      { title: 'سیب زمینی 2 کیلوگرمی', price: 375000 },
+      { title: 'چیپس سیب زمینی 60 گرمی', price: 50000 },
+      { title: 'سیب زمینی 500 گرمی', price: 110000 },
+    ],
+    parsed,
+  );
+  assert.equal(ranked[0].title, 'سیب زمینی 2 کیلوگرمی');
+  assert.ok(!ranked.some((p) => p.title.startsWith('چیپس')));
+  assert.equal(costFor(ranked[0], parsed.qty), 375000);
+  // 900 g wanted: one 900 g pack beats a cheaper-per-kg 2 kg pack
+  const y = parseLine('ماست 900 گرمی');
+  const r2 = rankProducts([{ title: 'ماست 2 کیلوگرم', price: 275000 }, { title: 'ماست 900 گرمی', price: 148000 }], y);
+  assert.equal(r2[0].title, 'ماست 900 گرمی');
+  // 2 kg wanted from 700 g packs → 3 packs
+  assert.equal(costFor({ price: 100, size: { kind: 'mass', value: 700 } }, { kind: 'mass', value: 2000 }), 300);
+  assert.equal(unitPrice(110000, { kind: 'mass', value: 500 }), 220000);
+});
+
+function pick(s) {
+  return { kind: s.kind, value: s.value };
+}

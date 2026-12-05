@@ -1,0 +1,11 @@
+{
+  "name": "grocery-compare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Compare grocery prices across Snapp Market, Okala and Digikala Supermarket for your location",
+  "scripts": {
+    "test": "node --test test/",
+    "try": "node scripts/try.mjs"
+  }
+}

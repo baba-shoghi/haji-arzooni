@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مقایسه قیمت</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>مقایسه قیمت سوپرمارکت</h1>
+    <button id="locBtn" class="chip" type="button" title="تغییر لوکیشن">📍 <span id="locText">…</span></button>
+  </header>
+
+  <section id="locEditor" hidden>
+    <div class="row">
+      <label>عرض <input id="lat" inputmode="decimal" /></label>
+      <label>طول <input id="lng" inputmode="decimal" /></label>
+    </div>
+    <div class="row">
+      <button id="geoBtn" type="button" class="secondary">موقعیت فعلی من</button>
+      <button id="saveLoc" type="button">ذخیره</button>
+    </div>
+    <p class="hint">اگر در اسنپ‌مارکت آدرس انتخاب کنید، همان خودکار استفاده می‌شود (مگر اینجا دستی تنظیم کرده باشید).</p>
+  </section>
+
+  <section class="stores" id="stores"></section>
+
+  <form id="form">
+    <textarea id="list" rows="5" placeholder="هر قلم در یک خط، مثلاً:
+2 کیلو گوجه فرنگی
+ماست پرچرب 900 گرمی
+3 تا شیر 1 لیتری
+خیار"></textarea>
+    <button id="go" type="submit">مقایسه کن</button>
+  </form>
+
+  <div id="status" class="hint" aria-live="polite"></div>
+  <main id="results"></main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
