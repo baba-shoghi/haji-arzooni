@@ -12,6 +12,7 @@ const ERROR_TEXT = {
   auth: 'برای اکالا یک‌بار در okala.com وارد شوید',
   visit: 'یک‌بار digikala.com را باز کنید',
   http: 'خطا در دریافت قیمت',
+  blocked: 'فایروال اکالا درخواست را رد کرد',
 };
 
 /** Smallest package you can buy at this store (cheapest among equal sizes). */
@@ -36,7 +37,7 @@ async function searchProvider(p, parsed, ctx) {
       cost: costFor(best, parsed.qty),
     };
   } catch (e) {
-    return { status: 'error', code: e.code ?? 'http', message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
+    return { status: 'error', code: e.code ?? 'http', httpStatus: e.status, message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
   }
 }
 

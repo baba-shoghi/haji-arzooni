@@ -39,6 +39,25 @@ const fresh = (t) => !!t && t !== 'null' && (jwtExp(t) === 0 || jwtExp(t) > Date
  * 1) what the okala.com content script copied from the site's localStorage (most reliable),
  * 2) okala.com cookies (tokenMS / token) as a fallback.
  */
+/** Why Okala is (not) usable — shown in the popup so problems are diagnosable. */
+async function okalaDiag() {
+  const { okalaToken, okalaSeenAt, okalaRejected } = await chrome.storage.local.get(['okalaToken', 'okalaSeenAt', 'okalaRejected']);
+  const cookies = await chrome.cookies.getAll({ domain: 'okala.com' });
+  const cookieTok = cookies.find((c) => (c.name === 'tokenMS' || c.name === 'token') && c.value && c.value !== 'null');
+  const best = fresh(okalaToken) ? okalaToken : cookieTok && fresh(decodeURIComponent(cookieTok.value)) ? decodeURIComponent(cookieTok.value) : null;
+  let reason = 'ok';
+  if (!best) {
+    if (okalaToken || cookieTok) reason = 'expired';
+    else reason = okalaSeenAt ? 'no-token-on-site' : 'never-seen';
+  } else if (okalaRejected && okalaRejected.token === best.slice(-16)) reason = 'rejected';
+  return {
+    reason,
+    httpStatus: reason === 'rejected' ? okalaRejected.status : undefined,
+    expiresAt: best ? jwtExp(best) || null : okalaToken ? jwtExp(okalaToken) || null : null,
+    siteSeenAt: okalaSeenAt ?? null,
+  };
+}
+
 async function getOkalaToken() {
   const { okalaToken } = await chrome.storage.local.get('okalaToken');
   if (fresh(okalaToken)) return okalaToken;
@@ -60,8 +79,9 @@ async function runCompare(lines) {
     fetch: tfetch,
   };
   const result = await compareList(lines, ctx);
-  // Okala rejected the token → forget it so the popup asks for login again.
-  if (ctx.okalaToken && result.items.some((it) => it.sources.okala?.code === 'auth')) await chrome.storage.local.remove('okalaToken');
+  // Okala rejected a token we sent → remember which one and why (shown in the popup).
+  const rej = result.items.map((it) => it.sources.okala).find((r) => r?.code === 'auth');
+  if (ctx.okalaToken && rej) await chrome.storage.local.set({ okalaRejected: { token: ctx.okalaToken.slice(-16), status: rej.httpStatus ?? null, at: Date.now() } });
   return result;
 }
 
@@ -128,6 +148,9 @@ async function probeInner(msg) {
   return value;
 }
 
+// Exposed for debugging from the service-worker console / e2e tests.
+self.__gc = { okalaDiag, getOkalaToken, runCompare, probe };
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     switch (msg?.type) {
@@ -139,7 +162,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return { ok: true, result: await compareProduct(String(msg.title ?? ''), { fetch: tfetch }) };
       case 'getStatus': {
         const { loc } = await getSettings();
-        return { ok: true, loc, okalaLoggedIn: !!(await getOkalaToken()) };
+        const okala = await okalaDiag();
+        return { ok: true, loc, okalaLoggedIn: okala.reason === 'ok', okala };
       }
       case 'openOffer': {
         // Open the product in its own shop (Snappfood links are resolved here first).
@@ -149,11 +173,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await chrome.tabs.create({ url });
         return { ok: true, url };
       }
+      case 'okalaSeen': {
+        // The okala.com content script ran but found no token in the site's storage.
+        if (/(^|\.)okala\.com$/.test(sender?.url ? new URL(sender.url).hostname : '')) await chrome.storage.local.set({ okalaSeenAt: Date.now() });
+        return { ok: true };
+      }
       case 'setOkalaToken': {
         // Only accept it from our own content script running on okala.com.
         const host = sender?.url ? new URL(sender.url).hostname : '';
-        if (sender?.id !== chrome.runtime.id || !/(^|\.)okala\.com$/.test(host) || !fresh(msg.token)) return { ok: false };
-        await chrome.storage.local.set({ okalaToken: msg.token });
+        if (sender?.id !== chrome.runtime.id || !/(^|\.)okala\.com$/.test(host) || !msg.token || !jwtExp(msg.token)) return { ok: false };
+        await chrome.storage.local.set({ okalaToken: msg.token, okalaSeenAt: Date.now() });
         return { ok: true };
       }
       case 'setLocation': {

@@ -7,7 +7,12 @@
   function push() {
     try {
       const token = localStorage.getItem('tokenMS') || localStorage.getItem('token');
-      if (!token || token === 'null' || token === last) return;
+      if (!token || token === 'null') {
+        if (last !== '∅') chrome.runtime.sendMessage({ type: 'okalaSeen' }).catch(() => {});
+        last = '∅';
+        return;
+      }
+      if (token === last) return;
       last = token;
       chrome.runtime.sendMessage({ type: 'setOkalaToken', token }).catch(() => {});
     } catch {

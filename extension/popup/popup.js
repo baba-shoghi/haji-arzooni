@@ -37,6 +37,21 @@ const MODE = {
 };
 const LOC_SOURCE = { snapp: 'اسنپ‌مارکت', manual: 'دستی', geo: 'موقعیت من', default: 'تهران' };
 const OKALA_LOGIN = 'https://www.okala.com/';
+/** Human reason why Okala isn't usable (from background okalaDiag). */
+function okalaReason(d) {
+  switch (d?.reason) {
+    case 'never-seen':
+      return 'یک‌بار okala.com را (در همین کروم) باز کنید';
+    case 'no-token-on-site':
+      return 'در okala.com وارد نشده‌اید';
+    case 'expired':
+      return 'ورود اکالا منقضی شده؛ okala.com را باز کنید تا تازه شود';
+    case 'rejected':
+      return `اکالا ورود را رد کرد${d.httpStatus ? ` (HTTP ${d.httpStatus})` : ''}؛ یک‌بار خارج و دوباره وارد شوید`;
+    default:
+      return 'برای دیدن قیمت، یک‌بار وارد شوید';
+  }
+}
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -173,7 +188,7 @@ for (const t of document.querySelectorAll('.tab')) t.addEventListener('click', (
 function renderChips() {
   const chips = STORES[mode].map((s) => {
     if (s.id === 'okala' && !status.okalaLoggedIn)
-      return el('a', { class: 'chip warn', href: OKALA_LOGIN, target: '_blank', title: 'برای اتصال به اکالا یک‌بار وارد شوید' }, el('span', { class: 'sdot', style: { background: 'var(--amber)' } }), 'اکالا • ورود');
+      return el('a', { class: 'chip warn', href: OKALA_LOGIN, target: '_blank', title: okalaReason(status.okala) }, el('span', { class: 'sdot', style: { background: 'var(--amber)' } }), 'اکالا • ورود');
     return el('span', { class: 'chip' }, el('span', { class: 'sdot', style: { background: s.color } }), s.name, svg(CHECK));
   });
   $('chips').replaceChildren(...chips);
@@ -421,12 +436,12 @@ function mutedCard(s, r) {
       el(
         'div',
         { class: 'm-row' },
-        el('div', {}, el('div', { class: 'c-store' }, el('span', { class: 'sdot', style: { background: 'var(--amber)' } }), el('span', { class: 'c-store-name' }, s.name)), el('div', { class: 'o-msg' }, 'برای دیدن قیمت، یک‌بار وارد شوید')),
+        el('div', {}, el('div', { class: 'c-store' }, el('span', { class: 'sdot', style: { background: 'var(--amber)' } }), el('span', { class: 'c-store-name' }, s.name)), el('div', { class: 'o-msg' }, okalaReason(r.httpStatus ? { reason: 'rejected', httpStatus: r.httpStatus } : status.okala))),
         el('a', { class: 'login-btn', href: OKALA_LOGIN, target: '_blank' }, `ورود به ${s.name}`),
       ),
     );
   }
-  const msg = r.status === 'none' ? 'پیدا نشد' : r.message ?? 'خطا در دریافت قیمت';
+  const msg = r.status === 'none' ? 'پیدا نشد' : `${r.message ?? 'خطا در دریافت قیمت'}${r.httpStatus ? ` (HTTP ${r.httpStatus})` : ''}`;
   return el('div', { class: 'offer muted' }, el('div', { class: 'm-row' }, el('div', { class: 'c-store' }, el('span', { class: 'sdot', style: { background: s.color } }), el('span', { class: 'c-store-name' }, s.name)), el('span', { class: 'o-msg' }, msg)));
 }
 
