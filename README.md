@@ -18,6 +18,14 @@
 
 </div>
 
+<div align="center">
+
+[![ویدیوی معرفی حاجی ارزونی (۶۲ ثانیه)](docs/images/video-poster.png)](docs/video/haji-arzooni-demo.mp4)
+
+<sub>▶︎ ویدیوی معرفی، ۶۲ ثانیه (روی تصویر بزنید). همه‌چیزش واقعی است: اسکرین‌شات‌های زنده، خود رابط افزونه و قیمت‌های لحظه‌ای. قیمت‌های داخل ویدیو مربوط به لحظه‌ی ضبط (آذر ۱۴۰۵) است.</sub>
+
+</div>
+
 <div dir="rtl">
 
 ## چرا حاجی ارزونی؟
@@ -155,6 +163,8 @@ npm run try -- "2 کیلو گوجه فرنگی" "خیار"    # اجرای زن�
 - **In-page:** a ⇄ icon on store product cards, shown **only when another store carries the item**; an orange dot means it is cheaper elsewhere. The compare panel opens without leaving the page.
 - **Direct links:** every result has a deep link to the exact product page in its own store, verified by an automated real-Chrome link test (`npm run links`).
 - **Private:** no server, no analytics. Requests go straight from your browser to the stores; settings stay on your device.
+
+**Demo video:** [62 seconds, 1080p](docs/video/haji-arzooni-demo.mp4) (real UI, live prices).
 
 **Install:** download the [latest release](../../releases/latest) (or clone), open `chrome://extensions`, enable *Developer mode*, choose *Load unpacked* and select the `extension` folder.
 
