@@ -106,3 +106,11 @@ test('winner: per kg without a quantity, total cost with one', async () => {
   sources.a.cost = 120000;
   assert.equal(pickWinner(sources, parseLine('1 کیلو خیار')).winner, 'a');
 });
+
+test('outlier guard drops listing errors but keeps real party / flash deals', () => {
+  const parsed = parseLine('هویج');
+  const mk = (price, deals) => ({ title: 'هویج 1 کیلوگرم', price, deals });
+  const ranked = rankProducts([mk(90000), mk(95000), mk(100000), mk(9000), mk(20000, [{ label: '🎉 پارتی', tone: 'party' }])], parsed);
+  assert.equal(ranked[0].price, 20000); // party kept
+  assert.ok(!ranked.some((p) => p.price === 9000)); // typo-like price dropped
+});

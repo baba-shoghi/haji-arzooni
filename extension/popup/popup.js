@@ -16,6 +16,7 @@ const STORES = {
     { id: 'snappfood', name: 'اسنپ‌فود', color: '#ec4899' },
     { id: 'okala', name: 'اکالا', color: '#e11d48' },
     { id: 'digikala', name: 'دیجی‌کالا', color: '#ef4444' },
+    { id: 'digikalajet', name: 'دیجی‌کالا جت', color: '#f43f5e' },
   ],
   products: [
     { id: 'digikala', name: 'دیجی‌کالا', color: '#ef4444' },

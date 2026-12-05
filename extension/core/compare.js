@@ -3,9 +3,10 @@ import * as snapp from './providers/snapp.js';
 import * as snappfood from './providers/snappfood.js';
 import * as okala from './providers/okala.js';
 import * as digikala from './providers/digikala.js';
+import * as digikalajet from './providers/digikalajet.js';
 import { parseLine, rankProducts, costFor, packsFor } from './match.js';
 
-export const PROVIDERS = [snapp, snappfood, okala, digikala];
+export const PROVIDERS = [snapp, snappfood, okala, digikala, digikalajet];
 
 const ERROR_TEXT = {
   auth: 'برای اکالا یک‌بار در okala.com وارد شوید',

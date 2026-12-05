@@ -3,7 +3,7 @@
   "name": "مقایسه قیمت سوپرمارکت",
   "short_name": "مقایسه قیمت",
   "version": "0.3.0",
-  "description": "مقایسه قیمت سوپرمارکت (اسنپ‌مارکت، اسنپ‌فود، اکالا، دیجی‌کالا) و کالای دیجیتال (دیجی‌کالا، تکنولایف) برای لوکیشن شما",
+  "description": "مقایسه قیمت سوپرمارکت (اسنپ‌مارکت، اسنپ‌فود، اکالا، دیجی‌کالا، دیجی‌کالا جت) و کالای دیجیتال (دیجی‌کالا، تکنولایف) برای لوکیشن شما",
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "مقایسه قیمت",
@@ -33,7 +33,8 @@
     "https://api.digikala.com/*",
     "https://*.digikala.com/*",
     "https://www.technolife.com/*",
-    "https://*.technolife.com/*"
+    "https://*.technolife.com/*",
+    "https://api.digikalajet.ir/*"
   ],
   "content_scripts": [
     {

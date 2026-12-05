@@ -79,7 +79,9 @@ export function rankProducts(products, parsed) {
   const ups = pool.map((p) => p.unitPrice).filter((v) => v != null).sort((a, b) => a - b);
   if (ups.length >= 4) {
     const median = ups[Math.floor(ups.length / 2)];
-    pool = pool.filter((p) => p.unitPrice == null || p.unitPrice >= median / 3);
+    // …but a real party / flash sale is supposed to be that cheap — keep those.
+    const isDeal = (p) => (p.deals ?? []).some((d) => d.tone === 'party' || d.tone === 'flash');
+    pool = pool.filter((p) => p.unitPrice == null || p.unitPrice >= median / 3 || isDeal(p));
   }
 
   // With a requested quantity, rank by what you'd actually pay for it; otherwise by unit price.
