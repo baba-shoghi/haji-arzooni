@@ -13,13 +13,27 @@ const ERROR_TEXT = {
   http: 'خطا در دریافت قیمت',
 };
 
+/** Smallest package you can buy at this store (cheapest among equal sizes). */
+function smallestPack(ranked) {
+  const sized = ranked.filter((p) => p.size);
+  if (!sized.length) return null;
+  return sized.reduce((a, b) => (b.size.value < a.size.value || (b.size.value === a.size.value && b.price < a.price) ? b : a));
+}
+
 async function searchProvider(p, parsed, ctx) {
   try {
     const raw = await p.search(parsed.query, ctx);
     const ranked = rankProducts(raw, parsed);
     if (!ranked.length) return { status: 'none' };
     const best = ranked[0];
-    return { status: 'ok', best, packs: packsFor(best, parsed.qty), alternatives: ranked.slice(1, 4), cost: costFor(best, parsed.qty) };
+    return {
+      status: 'ok',
+      best,
+      packs: packsFor(best, parsed.qty),
+      minPack: smallestPack(ranked),
+      alternatives: ranked.slice(1, 4),
+      cost: costFor(best, parsed.qty),
+    };
   } catch (e) {
     return { status: 'error', code: e.code ?? 'http', message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
   }
@@ -30,13 +44,21 @@ export async function compareItem(line, ctx) {
   const results = await Promise.all(PROVIDERS.map((p) => searchProvider(p, parsed, ctx)));
   const sources = Object.fromEntries(PROVIDERS.map((p, i) => [p.id, results[i]]));
 
-  // Winner = lowest cost for the requested quantity (falls back to unit price / package price).
+  return { ...parsed, sources, ...pickWinner(sources, parsed) };
+}
+
+/**
+ * With a quantity ("2 کیلو"): lowest total for it in whole packs.
+ * Without one: lowest price per kg/liter/piece, so a 500 g pack doesn't "beat" a 1 kg pack.
+ */
+export function pickWinner(sources, parsed) {
+  const ok = Object.entries(sources).filter(([, r]) => r.status === 'ok');
+  const kinds = new Set(ok.map(([, r]) => r.best.size?.kind ?? null));
+  const byUnit = !parsed.qty && kinds.size === 1 && !kinds.has(null);
+  const key = (r) => (byUnit ? r.best.unitPrice : r.cost);
   let winner = null;
-  for (const [sid, r] of Object.entries(sources)) {
-    if (r.status !== 'ok') continue;
-    if (!winner || r.cost < sources[winner].cost) winner = sid;
-  }
-  return { ...parsed, sources, winner };
+  for (const [sid, r] of ok) if (!winner || key(r) < key(sources[winner])) winner = sid;
+  return { winner, byUnit };
 }
 
 export async function compareList(lines, ctx) {

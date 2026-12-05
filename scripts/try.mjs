@@ -2,7 +2,7 @@
 // Digikala needs browser cookies, Okala needs a token → pass OKALA_TOKEN=... to try it).
 // Usage: npm run try -- "2 کیلو گوجه فرنگی" "ماست پرچرب 900 گرمی"
 import { compareList, providerName } from '../extension/core/compare.js';
-import { formatToman, unitLabel } from '../extension/core/normalize.js';
+import { formatToman, formatSize, unitLabel } from '../extension/core/normalize.js';
 
 const lines = process.argv.slice(2);
 if (!lines.length) lines.push('2 کیلو گوجه فرنگی', 'ماست پرچرب 900 گرمی', 'خیار');
@@ -21,8 +21,10 @@ for (const it of items) {
   for (const [sid, r] of Object.entries(it.sources)) {
     const tag = sid === it.winner ? ' ✅' : '';
     if (r.status === 'ok') {
-      const up = r.best.unitPrice != null ? ` (${unitLabel(r.best.size.kind)}: ${formatToman(r.best.unitPrice)})` : '';
-      console.log(`  ${providerName[sid]}: ${r.best.title} — ${formatToman(r.best.price)}${up} → ${formatToman(r.cost)}${tag}`);
+      const b = r.best;
+      const up = b.unitPrice != null ? ` · ${unitLabel(b.size.kind)}: ${formatToman(b.unitPrice)}` : '';
+      const min = r.minPack?.size ? ` · حداقل خرید: ${formatSize(r.minPack.size)} (${formatToman(r.minPack.price)})` : '';
+      console.log(`  ${providerName[sid]}: ${b.title} — بسته ${formatSize(b.size) || '?'} ${formatToman(b.price)}${up}${min} → ${formatToman(r.cost)}${tag}`);
     } else console.log(`  ${providerName[sid]}: ${r.status === 'none' ? 'پیدا نشد' : r.message}`);
   }
 }

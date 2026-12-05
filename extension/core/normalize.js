@@ -80,6 +80,16 @@ export function unitLabel(kind) {
   return { mass: 'هر کیلو', volume: 'هر لیتر', count: 'هر عدد' }[kind] ?? '';
 }
 
+const fa = (n) => Number(n.toFixed(2)).toLocaleString('fa-IR');
+
+/** Human-readable size in the natural unit: 500 g → «۵۰۰ گرم», 1500 g → «۱٫۵ کیلو», 2000 ml → «۲ لیتر». */
+export function formatSize(size) {
+  if (!size?.kind || !size.value) return '';
+  if (size.kind === 'mass') return size.value >= 1000 ? `${fa(size.value / 1000)} کیلو` : `${fa(size.value)} گرم`;
+  if (size.kind === 'volume') return size.value >= 1000 ? `${fa(size.value / 1000)} لیتر` : `${fa(size.value)} میلی‌لیتر`;
+  return `${fa(size.value)} عدد`;
+}
+
 export function formatToman(n) {
   if (n == null || !isFinite(n)) return '—';
   return Math.round(n).toLocaleString('fa-IR') + ' تومان';

@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSize, normalizeText, unitPrice } from '../extension/core/normalize.js';
+import { parseSize, normalizeText, unitPrice, formatSize } from '../extension/core/normalize.js';
+
+test('formats sizes in natural units', () => {
+  assert.equal(formatSize({ kind: 'mass', value: 500 }), '۵۰۰ گرم');
+  assert.equal(formatSize({ kind: 'mass', value: 1500 }), '۱٫۵ کیلو');
+  assert.equal(formatSize({ kind: 'volume', value: 4000 }), '۴ لیتر');
+  assert.equal(formatSize({ kind: 'volume', value: 250 }), '۲۵۰ میلی‌لیتر');
+  assert.equal(formatSize({ kind: 'count', value: 6 }), '۶ عدد');
+});
 import { parseLine, relevance, rankProducts, costFor } from '../extension/core/match.js';
 
 test('normalizes Persian digits, ZWNJ and Arabic letters', () => {
@@ -83,3 +91,18 @@ test('provider default size makes unsized produce comparable per kg', () => {
 function pick(s) {
   return { kind: s.kind, value: s.value };
 }
+
+test('winner: per kg without a quantity, total cost with one', async () => {
+  const { pickWinner } = await import('../extension/core/compare.js');
+  const offer = (title, price) => {
+    const best = rankProducts([{ title, price }], parseLine('خیار'))[0];
+    return { status: 'ok', best, cost: price };
+  };
+  const sources = { a: offer('خیار 500 گرم', 80000), b: offer('خیار 1 کیلوگرم', 140000), c: { status: 'error' } };
+  assert.deepEqual(pickWinner(sources, parseLine('خیار')), { winner: 'b', byUnit: true }); // 140k/kg < 160k/kg
+  // With a quantity the caller's cost decides
+  sources.a.cost = 160000; sources.b.cost = 140000;
+  assert.equal(pickWinner(sources, parseLine('1 کیلو خیار')).winner, 'b');
+  sources.a.cost = 120000;
+  assert.equal(pickWinner(sources, parseLine('1 کیلو خیار')).winner, 'a');
+});

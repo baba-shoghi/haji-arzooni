@@ -79,6 +79,9 @@ form { display: grid; gap: 8px; margin: 8px 0; }
 .offer .title a:hover { text-decoration: underline; }
 .offer .unit { color: var(--muted); font-size: 11px; display: block; }
 .offer .cost { text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.offer .cost small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+.offer .unit.min { color: var(--muted); }
+.offer .title .unit { white-space: normal; }
 .offer.win .cost { color: var(--win); font-weight: 700; }
 .offer .na { color: var(--muted); grid-column: 2 / 4; }
 .ref { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 10px 0; background: var(--surface); }

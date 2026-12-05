@@ -1,4 +1,4 @@
-import { formatToman, unitLabel, parseSize, unitPrice } from '../core/normalize.js';
+import { formatToman, formatSize, unitLabel, parseSize, unitPrice } from '../core/normalize.js';
 
 const STORES = [
   { id: 'snapp', name: 'اسنپ‌مارکت', home: 'https://snapp.market/' },
@@ -83,20 +83,33 @@ $('geoBtn').addEventListener('click', () => {
 });
 
 // ---- compare ----
-function offerRow(sid, r, isWin) {
+function offerRow(sid, r, isWin, byUnit) {
   const row = el('div', { class: 'offer' + (isWin ? ' win' : '') }, el('span', { class: 'src' }, nameOf[sid]));
   if (r.status !== 'ok') {
     row.append(el('span', { class: 'na' }, r.status === 'none' ? 'پیدا نشد' : r.message));
     return row;
   }
   const b = r.best;
-  const unit = b.unitPrice != null ? `${unitLabel(b.size.kind)}:${formatToman(b.unitPrice)}` : '';
+  const pack = b.size ? `بسته ${formatSize(b.size)}` : 'اندازه نامشخص';
   const packs = r.packs > 1 ? ` × ${r.packs.toLocaleString('fa-IR')}` : '';
+  const unit = b.unitPrice != null ? ` · ${unitLabel(b.size.kind)}: ${formatToman(b.unitPrice)}` : '';
   const store = b.store ? ` · ${b.store}` : '';
-  row.append(
-    el('span', { class: 'title', title: b.title }, el('a', { href: b.url, target: '_blank', rel: 'noreferrer' }, b.title + packs), el('span', { class: 'unit' }, unit + store)),
-    el('span', { class: 'cost' }, formatToman(r.cost)),
-  );
+  const details = [el('span', { class: 'unit' }, `${pack}${packs} — ${formatToman(b.price)}${unit}${store}`)];
+
+  // Smallest pack this store sells, when it differs from the one picked above.
+  const m = r.minPack;
+  if (m && m.size && b.size && m.size.value < b.size.value) {
+    details.push(el('span', { class: 'unit min' }, `حداقل خرید: ${formatSize(m.size)} — ${formatToman(m.price)}`));
+  } else if (b.size) {
+    details.push(el('span', { class: 'unit min' }, `حداقل خرید: ${formatSize(b.size)}`));
+  }
+
+  // Main figure: total for the requested quantity, or the per-kg/liter price when none was given.
+  const main =
+    byUnit && b.unitPrice != null
+      ? el('span', { class: 'cost' }, formatToman(b.unitPrice), el('small', {}, unitLabel(b.size.kind)))
+      : el('span', { class: 'cost' }, formatToman(r.cost));
+  row.append(el('span', { class: 'title', title: b.title }, el('a', { href: b.url, target: '_blank', rel: 'noreferrer' }, b.title), ...details), main);
   return row;
 }
 
@@ -133,7 +146,7 @@ function render({ items, totals, mixed }) {
   if (ref && items.length === 1) out.append(refCard(items[0]));
   for (const it of items) {
     const card = el('section', { class: 'item' }, el('h2', {}, it.raw));
-    for (const s of STORES) card.append(offerRow(s.id, it.sources[s.id], it.winner === s.id));
+    for (const s of STORES) card.append(offerRow(s.id, it.sources[s.id], it.winner === s.id, it.byUnit));
     out.append(card);
   }
   if (items.length > 1) {
