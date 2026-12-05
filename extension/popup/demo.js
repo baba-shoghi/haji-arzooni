@@ -45,6 +45,7 @@ const PRODUCT = {
         { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت', price: 161900000, originalPrice: 162900000, seller: 'تکنولایف', url: '#' },
       ],
     },
+    snappshop: { status: 'none' },
   },
 };
 

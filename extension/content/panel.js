@@ -8,7 +8,6 @@
 
   let panel = null;
   let fab = null;
-  let fabLabel = null;
 
   // Our UI lives in its own host on <html>, never inside <body>: sites built with React/Next
   // (Snappfood, Okala…) hydrate <body>, and extra nodes there before hydration finished
@@ -60,22 +59,60 @@
   });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
 
+  function keepAboveNav(selector, root) {
+    let nav;
+    let scheduled = false;
+    const sizes = new ResizeObserver(schedule);
+
+    function update() {
+      scheduled = false;
+      const current = document.querySelector(selector);
+      if (current !== nav) {
+        sizes.disconnect();
+        nav = current;
+        if (nav) sizes.observe(nav);
+      }
+
+      const rect = nav?.getBoundingClientRect();
+      const position = nav && getComputedStyle(nav).position;
+      const docked = ['fixed', 'sticky'].includes(position) && rect.width > 0 &&
+        rect.height > 0 && rect.bottom >= innerHeight - 1 && rect.top < innerHeight;
+      const offset = docked ? `${Math.ceil(innerHeight - rect.top)}px` : '0px';
+      if (root.style.getPropertyValue('--gc-bottom-nav') !== offset) root.style.setProperty('--gc-bottom-nav', offset);
+    }
+
+    function schedule() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    }
+
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+
   /** Floating button; onClick decides what to open. */
-  async function mountFab(onClick) {
+  async function mountFab(onClick, { bottomNav } = {}) {
     if (fab || window !== window.top) return;
     fab = true; // reserve
     await pageSettled;
     fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'gc-fab';
-    fab.innerHTML = `<span class="gc-ping"><span></span><span></span></span>${BAG}<span class="gc-fab-label">مقایسه قیمت</span>`;
-    fabLabel = fab.querySelector('.gc-fab-label');
+    fab.innerHTML = BAG;
+    fab.firstElementChild.setAttribute('aria-hidden', 'true');
+    setFabLabel('مقایسه قیمت');
     fab.addEventListener('click', () => (panel ? close() : onClick()));
-    uiHost().append(fab);
+    const root = uiHost();
+    root.append(fab);
+    if (bottomNav) keepAboveNav(bottomNav, root);
   }
+
   function setFabLabel(text) {
-    if (!fabLabel) return;
-    if (fabLabel && fabLabel.textContent !== text) fabLabel.textContent = text;
+    if (!fab || fab === true || fab.title === text) return;
+    fab.title = text;
+    fab.setAttribute('aria-label', text);
   }
 
   // ---- availability probe: only show compare buttons where other stores have the item ----

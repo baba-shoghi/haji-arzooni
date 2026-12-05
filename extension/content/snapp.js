@@ -40,7 +40,7 @@
   panel.mountFab(() => {
     const pdp = isSnappfood ? pdpProduct() : null;
     panel.open({ mode: 'grocery', q: pdp?.name, ref: pdp?.ref });
-  });
+  }, { bottomNav: isSnappfood ? 'footer[data-footer]' : undefined });
   if (!isSnappfood || window !== window.top) return;
 
   // ---- Snappfood: read name / size / price from the page ----

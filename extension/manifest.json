@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "مقایسه قیمت سوپرمارکت",
   "short_name": "مقایسه قیمت",
-  "version": "0.4.0",
-  "description": "مقایسه قیمت سوپرمارکت (اسنپ‌مارکت، اسنپ‌فود، اکالا، دیجی‌کالا، دیجی‌کالا جت) و کالای دیجیتال (دیجی‌کالا، تکنولایف) برای لوکیشن شما",
+  "version": "0.5.5",
+  "description": "مقایسه قیمت سوپرمارکت و کالای دیجیتال (دیجی‌کالا، تکنولایف، اسنپ‌شاپ)",
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "مقایسه قیمت",
@@ -34,6 +34,7 @@
     "https://*.digikala.com/*",
     "https://www.technolife.com/*",
     "https://*.technolife.com/*",
+    "https://apix.snappshop.ir/*",
     "https://api.digikalajet.ir/*",
     "https://www.digikalajet.com/*"
   ],
@@ -62,6 +63,26 @@
       "js": [
         "content/panel.js",
         "content/products.js"
+      ],
+      "css": [
+        "content/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.digikala.com/",
+        "https://www.digikala.com/search*",
+        "https://www.digikala.com/main/*",
+        "https://www.digikala.com/product-list/*",
+        "https://www.digikala.com/personalized-category/*",
+        "https://snappshop.ir/search*",
+        "https://snappshop.ir/category/*",
+        "https://snappshop.ir/product-list/*"
+      ],
+      "js": [
+        "content/panel.js",
+        "content/product-cards.js"
       ],
       "css": [
         "content/panel.css"
@@ -125,6 +146,10 @@
         "https://okala.com/*",
         "https://www.digikalajet.com/*"
       ]
+    },
+    {
+      "resources": ["popup/popup.html"],
+      "matches": ["https://snappshop.ir/*"]
     }
   ],
   "icons": {

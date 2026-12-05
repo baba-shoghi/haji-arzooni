@@ -1,39 +1,38 @@
-/* In-page floating button + panel (styles from the design mockup). */
+/* In-page floating button + panel. */
+.gc-fab, .gc-panel {
+  --gc-bottom-offset: max(var(--gc-bottom-nav, 0px), env(safe-area-inset-bottom, 0px));
+  --gc-left-offset: max(12px, env(safe-area-inset-left, 0px));
+}
 .gc-fab {
   position: fixed;
-  left: 20px;
-  bottom: 20px;
+  left: var(--gc-left-offset);
+  bottom: calc(var(--gc-bottom-offset) + 12px);
   z-index: 2147483000;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: calc(100vw - 40px);
-  padding: 12px 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(to left, #059669, #0d9488);
   color: #fff;
-  font: 700 13.5px/1 Vazirmatn, Tahoma, system-ui, sans-serif;
   box-shadow: 0 10px 28px -4px rgba(16, 185, 129, 0.45);
   cursor: pointer;
   transition: transform 0.15s, filter 0.15s;
 }
 .gc-fab:hover { transform: scale(1.05); filter: brightness(1.08); }
 .gc-fab:active { transform: scale(0.95); }
-.gc-fab svg { width: 16px; height: 16px; flex: none; }
-.gc-fab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gc-ping { position: relative; display: flex; width: 10px; height: 10px; flex: none; }
-.gc-ping span { position: absolute; inset: 0; border-radius: 50%; background: #fff; }
-.gc-ping span:first-child { background: #a7f3d0; opacity: 0.75; animation: gc-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
-@keyframes gc-ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+.gc-fab:focus-visible { outline: 2px solid #047857; outline-offset: 3px; }
+.gc-fab svg { width: 20px; height: 20px; }
 
 .gc-panel {
   position: fixed;
-  left: 20px;
-  bottom: 80px;
+  left: var(--gc-left-offset);
+  bottom: calc(var(--gc-bottom-offset) + 68px);
   z-index: 2147483000;
-  width: min(412px, calc(100vw - 40px));
-  height: min(680px, calc(100vh - 110px));
+  width: min(412px, calc(100vw - var(--gc-left-offset) - max(12px, env(safe-area-inset-right, 0px))));
+  height: min(680px, calc(100dvh - var(--gc-bottom-offset) - 80px));
   border-radius: 24px;
   overflow: hidden;
   background: #fff;
@@ -77,5 +76,13 @@
   border: 2px solid #fff;
 }
 .gc-icon-btn.gc-on-card { position: absolute; top: 8px; left: 8px; z-index: 5; }
+.gc-icon-btn.gc-product-card-badge {
+  position: absolute;
+  top: anchor(top);
+  left: anchor(left);
+  margin: 8px;
+  z-index: 5;
+  position-visibility: anchors-visible;
+}
 .gc-icon-btn.gc-inline { align-self: center; margin-inline: 8px; }
 .gc-icon-btn.gc-title { margin: 8px 0 4px; width: 32px; height: 32px; }

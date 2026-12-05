@@ -4,6 +4,8 @@ import { compareList, compareProduct, compareItem } from './core/compare.js';
 import { parseSize, unitPrice } from './core/normalize.js';
 import { resolveOfferUrl } from './core/links.js';
 
+const productContext = { fetch: globalThis.fetch.bind(globalThis) };
+
 /** fetch with a time limit, so one slow shop can't stall a whole comparison. */
 function tfetch(url, opts = {}) {
   const c = new AbortController();
@@ -115,7 +117,7 @@ async function probeInner(msg) {
 
   let value = { available: false };
   if (msg.mode === 'products') {
-    const res = await compareProduct(norm(msg.q), { fetch: tfetch });
+    const res = await compareProduct(norm(msg.q), productContext, { backgroundProbe: true });
     const others = Object.entries(res.sources).filter(([sid, r]) => sid !== msg.ref?.source && r.status === 'ok');
     if (others.length) {
       value = { available: true };
@@ -159,7 +161,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'compare':
         return { ok: true, result: await runCompare(msg.lines ?? []) };
       case 'compareProduct':
-        return { ok: true, result: await compareProduct(String(msg.title ?? ''), { fetch: tfetch }) };
+        return { ok: true, result: await compareProduct(String(msg.title ?? ''), productContext) };
       case 'getStatus': {
         const { loc } = await getSettings();
         const okala = await okalaDiag();

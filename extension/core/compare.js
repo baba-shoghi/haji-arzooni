@@ -13,6 +13,8 @@ const ERROR_TEXT = {
   visit: 'یک‌بار digikala.com را باز کنید',
   http: 'خطا در دریافت قیمت',
   blocked: 'فایروال اکالا درخواست را رد کرد',
+  snappshopDenied: 'اسنپ‌شاپ درخواست دریافت قیمت را رد کرد',
+  timeout: 'فروشگاه در مهلت مقایسه پاسخ نداد',
 };
 
 /** Smallest package you can buy at this store (cheapest among equal sizes). */
@@ -90,25 +92,45 @@ export const providerName = Object.fromEntries(PROVIDERS.map((p) => [p.id, p.nam
 import { PRODUCT_PROVIDERS } from './products/providers.js';
 import { matchProducts, searchText } from './products/match.js';
 
+const PRODUCT_SEARCH_TIMEOUT_MS = 15_000;
+
 /**
  * Compare one product (by its full title, e.g. from a product page) across shops.
  * Returns { query, sources: { id: { status, offers[] } }, winner }.
  */
-export async function compareProduct(title, ctx) {
+export async function compareProduct(title, ctx, { backgroundProbe = false } = {}) {
   const q = searchText(title) || title;
+  const providers = backgroundProbe ? PRODUCT_PROVIDERS.filter((p) => p.id !== 'snappshop') : PRODUCT_PROVIDERS;
   const results = await Promise.all(
-    PRODUCT_PROVIDERS.map(async (p) => {
+    providers.map(async (p) => {
+      const controller = new AbortController();
+      const { signal } = controller;
+      const providerContext = { ...ctx, fetch: (url, options) => ctx.fetch(url, { ...options, signal }) };
+      let timeout;
       try {
-        // Search with the compact text; fall back to the full title if nothing matched.
-        let offers = matchProducts(await p.search(q, ctx), title);
-        if (!offers.length && q !== title) offers = matchProducts(await p.search(title, ctx), title);
+        const deadline = new Promise((_, reject) => {
+          timeout = setTimeout(() => {
+            controller.abort();
+            reject(signal.reason);
+          }, PRODUCT_SEARCH_TIMEOUT_MS);
+        });
+        const search = async () => {
+          // Search with the compact text, with the full title as fallback.
+          const offers = matchProducts(await p.search(q, providerContext), title);
+          signal.throwIfAborted();
+          return !offers.length && q !== title ? matchProducts(await p.search(title, providerContext), title) : offers;
+        };
+        const offers = await Promise.race([search(), deadline]);
         return offers.length ? { status: 'ok', offers: offers.slice(0, 3) } : { status: 'none' };
       } catch (e) {
-        return { status: 'error', code: e.code ?? 'http', message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
+        const code = signal.aborted ? 'timeout' : e.code ?? 'http';
+        return { status: 'error', code, httpStatus: e.status, message: ERROR_TEXT[code] ?? ERROR_TEXT.http };
+      } finally {
+        clearTimeout(timeout);
       }
     }),
   );
-  const sources = Object.fromEntries(PRODUCT_PROVIDERS.map((p, i) => [p.id, results[i]]));
+  const sources = Object.fromEntries(providers.map((p, i) => [p.id, results[i]]));
   let winner = null;
   for (const [sid, r] of Object.entries(sources)) {
     if (r.status === 'ok' && (!winner || r.offers[0].price < sources[winner].offers[0].price)) winner = sid;

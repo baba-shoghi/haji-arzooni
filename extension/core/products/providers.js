@@ -3,6 +3,7 @@
 
 import { deal, discountDeal, tidy } from '../deals.js';
 import { digikalaDeals } from '../deals-digikala.js';
+import { snappshop } from './snappshop.js';
 
 export const digikala = {
   id: 'digikala',
@@ -13,7 +14,7 @@ export const digikala = {
     const u = new URL('https://api.digikala.com/discovery/api/v2/search');
     u.search = new URLSearchParams({ page: '1', q: query }).toString();
     const res = await ctx.fetch(u, { credentials: 'include', headers: { Accept: 'application/json' } });
-    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: res.status === 307 ? 'visit' : 'http' });
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: res.status === 307 ? 'visit' : 'http', status: res.status });
     const j = await res.json();
     const listing = j.data?.widgets?.find((w) => w.type === 'vertical_product_listing')?.data?.widgets ?? [];
     return listing
@@ -46,7 +47,7 @@ export const technolife = {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query: gql, variables: { text: query, filter: { limit: 30 } } }),
     });
-    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http' });
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http', status: res.status });
     const j = await res.json();
     return (j.data?.search_page_results?.results ?? [])
       .filter((p) => p.available > 0 && (p.discounted_price || p.normal_price) > 0)
@@ -75,4 +76,4 @@ function technolifeDeals(p) {
   ]);
 }
 
-export const PRODUCT_PROVIDERS = [digikala, technolife];
+export const PRODUCT_PROVIDERS = [digikala, technolife, snappshop];
