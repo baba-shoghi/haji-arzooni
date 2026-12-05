@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>حاجی ارزونی — همان کالا، با کم‌ترین قیمت، نزدیک‌ترین جا</title>
+<meta name="description" content="افزونه‌ی کروم برای مقایسه‌ی لحظه‌ای قیمت سوپرمارکت‌ها، میوه‌فروشی‌ها و فروشگاه‌های کالای دیجیتال ایران برای لوکیشن شما." />
+<meta property="og:title" content="حاجی ارزونی" />
+<meta property="og:description" content="همان کالا، با کم‌ترین قیمت، نزدیک‌ترین جا. افزونه‌ی کروم، رایگان و متن‌باز." />
+<meta property="og:image" content="https://baba-shoghi.github.io/haji-arzooni/images/hero.png" />
+<link rel="icon" href="images/icon32.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" />
+<style>
+  :root { --brand: #10b981; --brand2: #0d9488; --orange: #f97316; --ink: #e8eef7; --muted: #94a3b8; --card: #0e1626; --line: rgba(148,163,184,.2); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Vazirmatn, Tahoma, system-ui, sans-serif; color: var(--ink); line-height: 1.8; background:
+    radial-gradient(900px 600px at 85% -5%, rgba(16,185,129,.25), transparent 60%),
+    radial-gradient(800px 600px at 5% 40%, rgba(249,115,22,.14), transparent 60%), #070d1a; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; text-decoration: none; }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; }
+  .gh { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 600; background: rgba(148,163,184,.08); }
+  .gh:hover { background: rgba(148,163,184,.16); }
+  .hero { text-align: center; padding: 34px 0 10px; }
+  .hero img.logo { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 24px 70px -18px rgba(16,185,129,.7); }
+  h1 { font-size: clamp(40px, 8vw, 76px); font-weight: 900; margin: 18px 0 4px; letter-spacing: -.02em; line-height: 1.2; }
+  .tag { font-size: clamp(18px, 3vw, 26px); color: #cbd5e1; font-weight: 600; margin: 0 0 8px; }
+  .sub { color: var(--muted); max-width: 640px; margin: 0 auto 26px; }
+  .cta { display: inline-flex; gap: 10px; align-items: center; padding: 14px 30px; border-radius: 16px; font-weight: 800; font-size: 17px; text-decoration: none; background: linear-gradient(to left, #059669, #0d9488); box-shadow: 0 18px 44px -14px rgba(16,185,129,.7); transition: transform .15s, filter .15s; }
+  .cta:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .cta.alt { background: rgba(148,163,184,.1); box-shadow: none; border: 1px solid var(--line); }
+  .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .player { margin: 44px auto 12px; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 50px 120px -30px #000; background: #000; }
+  .player video { display: block; width: 100%; height: auto; }
+  .note { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 56px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 56px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; }
+  .card b { display: block; font-size: 19px; margin-bottom: 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card .ico { font-size: 28px; margin-bottom: 8px; display: block; }
+  h2 { font-size: 30px; text-align: center; margin: 0 0 22px; }
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 56px; }
+  .stores span { padding: 10px 22px; border-radius: 999px; background: rgba(148,163,184,.1); border: 1px solid var(--line); font-weight: 700; }
+  .steps { counter-reset: s; list-style: none; padding: 0; max-width: 640px; margin: 0 auto 30px; }
+  .steps li { counter-increment: s; display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .steps li::before { content: counter(s, persian); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(16,185,129,.18); color: #6ee7b7; font-weight: 800; }
+  code { background: rgba(148,163,184,.15); padding: 2px 8px; border-radius: 8px; direction: ltr; unicode-bidi: embed; font-size: .92em; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="images/icon128.png" alt="" />حاجی ارزونی</a>
+    <a class="gh" href="https://github.com/baba-shoghi/haji-arzooni">GitHub ↗</a>
+  </header>
+
+  <section class="hero">
+    <img class="logo" src="images/icon128.png" alt="آیکون حاجی ارزونی" />
+    <h1>حاجی ارزونی</h1>
+    <p class="tag">همان کالا، با کم‌ترین قیمت، نزدیک‌ترین جا</p>
+    <p class="sub">افزونه‌ی کروم که قیمت اسنپ‌فود، اسنپ‌مارکت، اکالا، دیجی‌کالا، جت، تکنولایف و اسنپ‌شاپ را برای <b>لوکیشن شما</b> کنار هم می‌گذارد، کیلو به کیلو، با تخفیف واقعی و هزینه‌ی ارسال.</p>
+    <div class="btns">
+      <a class="cta" href="https://github.com/baba-shoghi/haji-arzooni/releases/latest">⬇ دانلود افزونه</a>
+      <a class="cta alt" href="https://github.com/baba-shoghi/haji-arzooni">مشاهده‌ی کد</a>
+    </div>
+  </section>
+
+  <div class="player">
+    <video controls playsinline preload="metadata" poster="images/video-poster.png" src="video/haji-arzooni-demo.mp4"></video>
+  </div>
+  <p class="note">ویدیوی ۶۲ ثانیه‌ای: همه‌چیز واقعی است، اسکرین‌شات‌های زنده، خود رابط افزونه و قیمت‌های لحظه‌ای. قیمت‌ها مربوط به لحظه‌ی ضبط (آذر ۱۴۰۵) است.</p>
+
+  <div class="grid">
+    <div class="card"><span class="ico">⚖️</span><b>مقایسه‌ی منصفانه</b><p>«۹۰۰ گرمی» و «۱٫۵ کیلوگرم» به قیمت هر کیلو یا لیتر تبدیل می‌شوند و خرید با بسته‌های کامل حساب می‌شود. خیار با خیارشور و A55 با A56 قاطی نمی‌شود.</p></div>
+    <div class="card"><span class="ico">🎉</span><b>تخفیف‌های پنهان</b><p>پارتی اسنپ‌فود با قیمت واقعی و زمان پایان، شگفت‌انگیز دیجی‌کالا و «تکنوآف» با شمارش معکوس، و قیمت قبل و بعد از تخفیف.</p></div>
+    <div class="card"><span class="ico">⇄</span><b>آیکون روی کارت کالاها</b><p>فقط وقتی کالا در فروشگاه دیگری هم هست ظاهر می‌شود. نقطه‌ی نارنجی یعنی جای دیگری ارزان‌تر است. یک کلیک و مقایسه باز می‌شود.</p></div>
+    <div class="card"><span class="ico">🔗</span><b>مستقیم به صفحه‌ی کالا</b><p>دکمه‌ی «مشاهده و خرید» همان کالا را در فروشگاهش باز می‌کند و با تست خودکار در کروم واقعی بررسی شده است.</p></div>
+    <div class="card"><span class="ico">🔒</span><b>بدون سرور، بدون ردیابی</b><p>همه‌ی درخواست‌ها مستقیم از مرورگر شما به فروشگاه‌ها می‌رود. لوکیشن و تنظیمات فقط روی دستگاه خودتان می‌ماند.</p></div>
+    <div class="card"><span class="ico">🌗</span><b>روشن و تاریک</b><p>رابط فارسی راست‌چین، با فونت وزیرمتن و اعداد هم‌عرض، و «تومان» هیچ‌وقت از قیمت جدا نمی‌شود.</p></div>
+  </div>
+
+  <h2>فروشگاه‌ها</h2>
+  <div class="stores"><span>اسنپ‌فود</span><span>اسنپ‌مارکت</span><span>اکالا</span><span>دیجی‌کالا</span><span>دیجی‌کالا جت</span><span>تکنولایف</span><span>اسنپ‌شاپ</span></div>
+
+  <h2>نصب در ۳۰ ثانیه</h2>
+  <ol class="steps">
+    <li><span>فایل zip را از <a href="https://github.com/baba-shoghi/haji-arzooni/releases/latest">صفحه‌ی Releases</a> دانلود و از حالت فشرده خارج کنید.</span></li>
+    <li><span>در کروم به <code>chrome://extensions</code> بروید و <b>Developer mode</b> را روشن کنید.</span></li>
+    <li><span>روی <b>Load unpacked</b> بزنید و پوشه‌ی استخراج‌شده را انتخاب کنید. تمام.</span></li>
+  </ol>
+  <p class="note" style="margin-bottom:40px">هنوز در Chrome Web Store منتشر نشده است.</p>
+
+  <footer>
+    پروژه‌ی شخصی و مستقل، بدون هیچ ارتباطی با فروشگاه‌های نام‌برده. نام‌ها و نشان‌ها متعلق به صاحبانشان است. قیمت‌ها لحظه‌ای هستند و ممکن است تا لحظه‌ی خرید تغییر کنند. <br />
+    متن‌باز با مجوز MIT · <a href="https://github.com/baba-shoghi/haji-arzooni">github.com/baba-shoghi/haji-arzooni</a>
+  </footer>
+</div>
+</body>
+</html>
