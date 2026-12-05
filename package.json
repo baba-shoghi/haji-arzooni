@@ -1,13 +1,27 @@
 {
-  "name": "grocery-compare",
-  "version": "0.1.0",
+  "name": "arzoon",
+  "version": "0.5.6",
   "private": true,
   "type": "module",
-  "description": "Compare grocery prices across Snapp Market, Okala and Digikala Supermarket for your location",
+  "description": "Arzoon — compare live grocery and electronics prices across Iranian online stores, for your location, per kilo.",
   "scripts": {
     "test": "node --test test/",
     "try": "node scripts/try.mjs",
     "links": "node scripts/links-e2e.mjs",
     "e2e": "node scripts/e2e.mjs"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baba-shoghi/arzoon.git"
+  },
+  "keywords": [
+    "chrome-extension",
+    "price-comparison",
+    "iran",
+    "grocery",
+    "snappfood",
+    "digikala",
+    "okala"
+  ]
 }
