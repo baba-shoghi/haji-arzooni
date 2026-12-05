@@ -1,0 +1,71 @@
+// Demo responses so popup.html can be previewed outside the extension (no chrome.* APIs).
+// Shapes match background.js replies; numbers are real prices seen on 2026-11-30.
+const kg = (v) => ({ kind: 'mass', value: v });
+
+function offer(title, price, size, store, packs = 1, minPack = null) {
+  const unitPrice = size ? (price * 1000) / size.value : null;
+  return { status: 'ok', best: { title, price, size, unitPrice, store, url: '#' }, packs, minPack, cost: price * packs };
+}
+
+const ITEMS = {
+  'نارنگی': {
+    raw: 'نارنگی',
+    qty: null,
+    byUnit: true,
+    winner: 'snappfood',
+    sources: {
+      snapp: offer('نارنگی پاکستانی 1 کیلوگرمی', 189000, kg(1000)),
+      snappfood: offer('نارنگی 1 کیلوگرم', 230000 * 0.7, kg(1000), 'سوپر میوه فروشی گیشا', 1, { size: kg(500), price: 80500 }),
+      okala: { status: 'error', code: 'auth', message: 'برای اکالا یک‌بار در okala.com وارد شوید' },
+      digikala: offer('نارنگی ژاپنی Fresh وزن 1 کیلوگرم', 211200, kg(1000)),
+    },
+  },
+  '2 کیلو گوجه فرنگی': {
+    raw: '2 کیلو گوجه فرنگی',
+    qty: kg(2000),
+    byUnit: false,
+    winner: 'okala',
+    sources: {
+      snapp: offer('گوجه فرنگی 500 گرمی', 90000, kg(500), null, 4),
+      snappfood: offer('گوجه فرنگی 1 کیلوگرم ± 50 گرم', 160000, kg(1000), 'حاجی ارزانی نیلی', 2, { size: kg(500), price: 100000 }),
+      okala: offer('گوجه فرنگی بوته ای', 95000, kg(500), 'اصغری کاشانی', 4),
+      digikala: { status: 'none' },
+    },
+  },
+};
+
+const PRODUCT = {
+  title: 'گوشی سامسونگ Galaxy A55 ظرفیت 256 گیگابایت رم 8 گیگابایت',
+  sources: {
+    digikala: { status: 'ok', offers: [{ title: 'گوشی موبایل سامسونگ مدل Galaxy A55 دو سیم کارت ظرفیت 256 گیگابایت و رم 8 گیگابایت - ویتنام', price: 163000000, originalPrice: 168000000, seller: 'فناوری یاری آرتمیس', url: '#' }] },
+    technolife: {
+      status: 'ok',
+      offers: [
+        { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت - ویتنام', price: 159000000, originalPrice: 159650000, seller: 'تکنولایف', url: '#' },
+        { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت', price: 161900000, originalPrice: 162900000, seller: 'تکنولایف', url: '#' },
+      ],
+    },
+  },
+};
+
+export async function handle(msg) {
+  await new Promise((r) => setTimeout(r, 450));
+  switch (msg.type) {
+    case 'getStatus':
+      return { ok: true, loc: { lat: 35.7219, lng: 51.3347, source: 'snapp' }, okalaLoggedIn: false };
+    case 'compare': {
+      const items = msg.lines.map((l) => l.trim()).filter(Boolean).map((l) => ITEMS[l] ?? ITEMS['نارنگی']);
+      const totals = { snapp: { sum: 0, missing: 0 }, snappfood: { sum: 0, missing: 0 }, okala: { sum: 0, missing: 0 }, digikala: { sum: 0, missing: 0 } };
+      let mixed = 0;
+      for (const it of items) {
+        for (const [k, r] of Object.entries(it.sources)) r.status === 'ok' ? (totals[k].sum += r.cost) : (totals[k].missing += 1);
+        mixed += it.sources[it.winner].cost;
+      }
+      return { ok: true, result: { items, totals, mixed } };
+    }
+    case 'compareProduct':
+      return { ok: true, result: { ...PRODUCT, title: msg.title } };
+    default:
+      return { ok: true };
+  }
+}

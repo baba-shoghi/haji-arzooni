@@ -2,11 +2,16 @@
   "manifest_version": 3,
   "name": "مقایسه قیمت سوپرمارکت",
   "short_name": "مقایسه قیمت",
-  "version": "0.1.0",
-  "description": "مقایسه قیمت میوه، تره‌بار و لبنیات بین اسنپ‌مارکت، اسنپ‌فود، اکالا و دیجی‌کالا سوپرمارکت برای لوکیشن شما",
+  "version": "0.2.0",
+  "description": "مقایسه قیمت سوپرمارکت (اسنپ‌مارکت، اسنپ‌فود، اکالا، دیجی‌کالا) و کالای دیجیتال (دیجی‌کالا، تکنولایف) برای لوکیشن شما",
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "مقایسه قیمت"
+    "default_title": "مقایسه قیمت",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
   },
   "background": {
     "service_worker": "background.js",
@@ -25,7 +30,9 @@
     "https://apigateway.okala.com/*",
     "https://*.okala.com/*",
     "https://api.digikala.com/*",
-    "https://*.digikala.com/*"
+    "https://*.digikala.com/*",
+    "https://www.technolife.com/*",
+    "https://*.technolife.com/*"
   ],
   "content_scripts": [
     {
@@ -34,27 +41,53 @@
         "https://snappfood.ir/*"
       ],
       "js": [
+        "content/panel.js",
         "content/snapp.js"
       ],
       "css": [
-        "content/snapp.css"
+        "content/panel.css"
       ],
       "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.digikala.com/product/*",
+        "https://www.technolife.com/product-*",
+        "https://technolife.com/product-*"
+      ],
+      "js": [
+        "content/panel.js",
+        "content/products.js"
+      ],
+      "css": [
+        "content/panel.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
       "resources": [
-        "popup/popup.html",
         "popup/*",
         "core/*",
-        "core/providers/*"
+        "core/products/*",
+        "core/providers/*",
+        "icons/*"
       ],
       "matches": [
         "https://snapp.market/*",
-        "https://snappfood.ir/*"
+        "https://snappfood.ir/*",
+        "https://www.digikala.com/*",
+        "https://www.technolife.com/*",
+        "https://technolife.com/*"
       ]
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
 }

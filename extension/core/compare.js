@@ -81,3 +81,35 @@ export async function compareList(lines, ctx) {
 }
 
 export const providerName = Object.fromEntries(PROVIDERS.map((p) => [p.id, p.name]));
+
+// ---- General products mode (Digikala, Technolife, …) ----
+import { PRODUCT_PROVIDERS } from './products/providers.js';
+import { matchProducts, searchText } from './products/match.js';
+
+/**
+ * Compare one product (by its full title, e.g. from a product page) across shops.
+ * Returns { query, sources: { id: { status, offers[] } }, winner }.
+ */
+export async function compareProduct(title, ctx) {
+  const q = searchText(title) || title;
+  const results = await Promise.all(
+    PRODUCT_PROVIDERS.map(async (p) => {
+      try {
+        // Search with the compact text; fall back to the full title if nothing matched.
+        let offers = matchProducts(await p.search(q, ctx), title);
+        if (!offers.length && q !== title) offers = matchProducts(await p.search(title, ctx), title);
+        return offers.length ? { status: 'ok', offers: offers.slice(0, 3) } : { status: 'none' };
+      } catch (e) {
+        return { status: 'error', code: e.code ?? 'http', message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
+      }
+    }),
+  );
+  const sources = Object.fromEntries(PRODUCT_PROVIDERS.map((p, i) => [p.id, results[i]]));
+  let winner = null;
+  for (const [sid, r] of Object.entries(sources)) {
+    if (r.status === 'ok' && (!winner || r.offers[0].price < sources[winner].offers[0].price)) winner = sid;
+  }
+  return { title, query: q, sources, winner };
+}
+
+export const productProviderName = Object.fromEntries(PRODUCT_PROVIDERS.map((p) => [p.id, p.name]));

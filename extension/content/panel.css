@@ -1,0 +1,85 @@
+/* In-page floating button + panel (styles from the design mockup). */
+.gc-fab {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 40px);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(to left, #059669, #0d9488);
+  color: #fff;
+  font: 700 13.5px/1 Vazirmatn, Tahoma, system-ui, sans-serif;
+  box-shadow: 0 10px 28px -4px rgba(16, 185, 129, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.gc-fab:hover { transform: scale(1.05); filter: brightness(1.08); }
+.gc-fab:active { transform: scale(0.95); }
+.gc-fab svg { width: 16px; height: 16px; flex: none; }
+.gc-fab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-ping { position: relative; display: flex; width: 10px; height: 10px; flex: none; }
+.gc-ping span { position: absolute; inset: 0; border-radius: 50%; background: #fff; }
+.gc-ping span:first-child { background: #a7f3d0; opacity: 0.75; animation: gc-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes gc-ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+
+.gc-panel {
+  position: fixed;
+  left: 20px;
+  bottom: 80px;
+  z-index: 2147483000;
+  width: min(412px, calc(100vw - 40px));
+  height: min(680px, calc(100vh - 110px));
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.32), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  transform-origin: bottom left;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.gc-panel.gc-open { opacity: 1; transform: none; }
+.gc-panel iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* Small «مقایسه» pill on Snappfood menu cards */
+.gc-card-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(to left, #059669, #0d9488);
+  color: #fff;
+  font: 700 11px/1 Vazirmatn, Tahoma, sans-serif;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+  cursor: pointer;
+}
+.gc-card-btn:hover { filter: brightness(1.08); }
+
+/* Inline pill next to «افزودن» / under the product title */
+.gc-inline-btn {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font: 700 12px/1 Vazirmatn, Tahoma, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.gc-inline-btn:hover { background: #10b981; color: #fff; }
+.gc-inline-btn svg { width: 14px; height: 14px; }
+.gc-title-btn { margin: 10px 0 4px; }

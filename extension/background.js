@@ -1,6 +1,6 @@
 // Service worker: owns all cross-site requests (host_permissions bypass CORS here),
 // keeps settings, and exposes a "compare" message for the popup / in-page panel.
-import { compareList } from './core/compare.js';
+import { compareList, compareProduct } from './core/compare.js';
 
 const DEFAULT_LOC = { lat: 35.7219, lng: 51.3347, source: 'default' }; // Tehran
 
@@ -40,6 +40,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     switch (msg?.type) {
       case 'compare':
         return { ok: true, result: await runCompare(msg.lines ?? []) };
+      case 'compareProduct':
+        return { ok: true, result: await compareProduct(String(msg.title ?? ''), { fetch: (u, o) => fetch(u, o) }) };
       case 'getStatus': {
         const { loc } = await getSettings();
         return { ok: true, loc, okalaLoggedIn: !!(await getOkalaToken()) };
@@ -66,8 +68,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: 'compare-selection', title: 'مقایسه قیمت «%s»', contexts: ['selection'] });
 });
-chrome.contextMenus.onClicked.addListener((info) => {
+const PRODUCT_SITES = /(^|\.)(digikala\.com|technolife\.com|technolife\.ir|snappshop\.ir)$/;
+chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== 'compare-selection' || !info.selectionText) return;
-  const url = chrome.runtime.getURL('popup/popup.html') + '?q=' + encodeURIComponent(info.selectionText.trim());
-  chrome.tabs.create({ url });
+  // On general-merchandise sites compare as a product; elsewhere as groceries.
+  let mode = 'grocery';
+  try {
+    const u = new URL(tab?.url ?? '');
+    if (PRODUCT_SITES.test(u.hostname) && !/\/(fresh|supermarket)\b/.test(u.pathname)) mode = 'products';
+  } catch {
+    /* no tab url */
+  }
+  const params = new URLSearchParams({ q: info.selectionText.trim(), mode });
+  chrome.tabs.create({ url: chrome.runtime.getURL('popup/popup.html') + '?' + params });
 });
