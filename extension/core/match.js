@@ -56,8 +56,10 @@ export function rankProducts(products, parsed) {
   const scored = products
     .filter((p) => p && p.price > 0)
     .map((p) => {
-      const size = parseSize(p.title);
-      return { ...p, size: size.kind ? { kind: size.kind, value: size.value } : null, unitPrice: unitPrice(p.price, size), score: relevance(parsed.tokens, p.title) };
+      const parsedSize = parseSize(p.title);
+      // A provider may say what an unsized listing means (Okala produce = per kg).
+      const size = parsedSize.kind ? { kind: parsedSize.kind, value: parsedSize.value } : p.defaultSize ?? null;
+      return { ...p, size, sizeAssumed: !parsedSize.kind && !!size, unitPrice: unitPrice(p.price, size), score: relevance(parsed.tokens, p.title) };
     })
     .filter((p) => p.score > 0);
   if (!scored.length) return [];

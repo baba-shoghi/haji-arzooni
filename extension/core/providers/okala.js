@@ -1,56 +1,84 @@
 // Okala. Search needs the user's login token (read from okala.com cookies by the caller).
-// NOTE: the response shape was not observable without a logged-in account, so products are
-// collected by walking the JSON for {name/title + price} objects. Verify after first real run.
-const BASE = 'https://apigateway.okala.com/api/unicorn/v2/cumulative/search/nearby-exact';
+// Search:  data.products[{ id, name, stores:[{ storeId, price, okPrice, hasQuantity }] }]
+//          data.stores[{ storeId, storeName }]                    — prices in rial
+// Produce names carry no weight ("گوجه فرنگی بوته ای"); the same name exists as separate
+// product ids per weight (e.g. 500 g and 1 kg). The weight lives in the product details
+// (catalog/pdp → variants[].variation), fetched once per product id and cached.
+import { parseSize } from '../normalize.js';
 
-// Okala's API amounts look like rial (e.g. packagingPrice 40000). Verify against the site.
-const PRICE_DIVISOR = 10;
+const API = 'https://apigateway.okala.com/api/';
+const SEARCH = API + 'unicorn/v2/cumulative/search/nearby-exact';
+const PDP = API + 'Unicorn/v1/catalog/pdp';
 
 export const id = 'okala';
 export const name = 'اکالا';
 
-const TITLE_KEYS = ['productName', 'name', 'title', 'productTitle'];
-const PRICE_KEYS = ['discountedPrice', 'finalPrice', 'okPrice', 'sellingPrice', 'salePrice', 'price'];
+// measurementUnit codes seen in pdp variations.
+const UNITS = { 4: { kind: 'mass', mul: 1000 }, 5: { kind: 'mass', mul: 1 } };
+const sizeCache = new Map(); // productId → size | null
 
-function pickPrice(o) {
-  const vals = PRICE_KEYS.map((k) => o[k]).filter((v) => typeof v === 'number' && v > 0);
-  return vals.length ? Math.min(...vals) : 0;
+function headers(token) {
+  return { Accept: 'application/json', Authorization: `Bearer ${token}`, source: 'okala', 'ui-version': '2.0' };
 }
 
-function collect(node, out, store, depth = 0) {
-  if (!node || typeof node !== 'object' || depth > 8) return;
-  if (Array.isArray(node)) {
-    for (const n of node) collect(n, out, store, depth + 1);
-    return;
+async function getJson(ctx, url) {
+  const res = await ctx.fetch(url, { headers: headers(ctx.okalaToken) });
+  if (res.status === 401 || res.status === 403) throw Object.assign(new Error('token expired'), { code: 'auth' });
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http' });
+  return res.json();
+}
+
+async function fetchSize(ctx, productId, storeId) {
+  if (sizeCache.has(productId)) return sizeCache.get(productId);
+  let size = null;
+  try {
+    const u = new URL(PDP);
+    u.search = new URLSearchParams({ sId: String(storeId), pId: String(productId) }).toString();
+    const j = await getJson(ctx, u);
+    const v = (j.data ?? j)?.variants?.find((x) => x.productId === productId)?.variation;
+    const unit = v && UNITS[v.measurementUnit];
+    if (unit && v.fromMeasurementValue > 0) size = { kind: unit.kind, value: v.fromMeasurementValue * unit.mul };
+  } catch {
+    /* unknown size → compared by package price only */
   }
-  const storeName = node.storeName ?? node.store?.storeName ?? store;
-  const title = TITLE_KEYS.map((k) => node[k]).find((v) => typeof v === 'string' && v.length > 1);
-  const price = pickPrice(node);
-  if (title && price) {
-    out.push({ title, rawPrice: price, store: storeName, id: node.productId ?? node.id });
-    return;
-  }
-  for (const v of Object.values(node)) collect(v, out, storeName, depth + 1);
+  sizeCache.set(productId, size);
+  return size;
 }
 
 export async function search(query, ctx) {
   if (!ctx.okalaToken) throw Object.assign(new Error('login required'), { code: 'auth' });
-  const u = new URL(BASE);
+  const u = new URL(SEARCH);
   u.search = new URLSearchParams({ q: query, lat: String(ctx.lat), lon: String(ctx.lng) }).toString();
-  const res = await ctx.fetch(u, {
-    headers: { Accept: 'application/json', Authorization: `Bearer ${ctx.okalaToken}`, source: 'okala', 'ui-version': '2.0' },
-  });
-  if (res.status === 401 || res.status === 403) throw Object.assign(new Error('token expired'), { code: 'auth' });
-  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http' });
-  const data = await res.json();
+  const { data } = await getJson(ctx, u);
 
-  const found = [];
-  collect(data, found, null);
-  return found.map((p) => ({
-    source: id,
-    title: p.title,
-    price: p.rawPrice / PRICE_DIVISOR,
-    store: p.store,
-    url: `https://www.okala.com/search?q=${encodeURIComponent(p.title)}`,
-  }));
+  const storeName = Object.fromEntries((data?.stores ?? []).map((s) => [s.storeId, s.storeName]));
+  const products = (data?.products ?? []).filter((p) => p.stores?.some((s) => s.hasQuantity !== false));
+
+  // Look up weights for unsized products (≤ ~10 per search, cached across searches).
+  const sizes = new Map();
+  await Promise.all(
+    products
+      .filter((p) => !parseSize(p.name).kind)
+      .map(async (p) => sizes.set(p.id, await fetchSize(ctx, p.id, p.stores[0].storeId))),
+  );
+
+  const out = [];
+  for (const p of products) {
+    for (const s of p.stores) {
+      if (s.hasQuantity === false) continue;
+      const rial = s.okPrice || s.price; // okPrice = what you pay online (can be above shelf price)
+      if (!(rial > 0)) continue;
+      out.push({
+        source: id,
+        title: p.name,
+        price: rial / 10,
+        originalPrice: s.price / 10,
+        store: storeName[s.storeId],
+        image: p.image,
+        defaultSize: sizes.get(p.id) ?? undefined,
+        url: `https://www.okala.com/store/${s.storeId}/product/${p.id}`,
+      });
+    }
+  }
+  return out;
 }

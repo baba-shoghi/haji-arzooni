@@ -63,6 +63,23 @@ test('ranks by unit price and costs quantity', () => {
   assert.equal(unitPrice(110000, { kind: 'mass', value: 500 }), 220000);
 });
 
+test('provider default size makes unsized produce comparable per kg', () => {
+  const parsed = parseLine('2 کیلو گوجه فرنگی');
+  const r = rankProducts(
+    [
+      { title: 'گوجه فرنگی بوته ای', price: 262000, defaultSize: { kind: 'mass', value: 1000 } },
+      { title: 'گوجه فرنگی بوته ای', price: 95000, defaultSize: { kind: 'mass', value: 1000 } },
+      { title: 'گوجه فرنگی رسمی', price: 287000, defaultSize: { kind: 'mass', value: 1000 } },
+      { title: 'رب گوجه فرنگی', price: 560000, defaultSize: { kind: 'mass', value: 1000 } },
+    ],
+    parsed,
+  );
+  assert.equal(r.length, 3);
+  assert.equal(r[0].price, 95000);
+  assert.equal(r[0].sizeAssumed, true);
+  assert.equal(costFor(r[0], parsed.qty), 190000);
+});
+
 function pick(s) {
   return { kind: s.kind, value: s.value };
 }

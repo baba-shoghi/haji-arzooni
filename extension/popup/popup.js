@@ -77,7 +77,7 @@ function offerRow(sid, r, isWin) {
     return row;
   }
   const b = r.best;
-  const unit = b.unitPrice != null ? `${unitLabel(b.size.kind)}: ${formatToman(b.unitPrice)}` : '';
+  const unit = b.unitPrice != null ? `${unitLabel(b.size.kind)}:${formatToman(b.unitPrice)}` : '';
   const packs = r.packs > 1 ? ` × ${r.packs.toLocaleString('fa-IR')}` : '';
   const store = b.store ? ` · ${b.store}` : '';
   row.append(
