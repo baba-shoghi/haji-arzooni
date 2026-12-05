@@ -224,7 +224,7 @@ function dealLabel(d) {
 }
 /** Badges for special offers (شگفت‌انگیز، پارتی، تخفیف…); time-limited ones count down. */
 function dealsRow(deals) {
-  const live = (deals ?? []).filter((d) => !d.endsAt || d.endsAt > Date.now());
+  const live = (deals ?? []).filter((d) => (!d.endsAt || d.endsAt > Date.now()) && !/٪ تخفیف$/.test(d.label));
   if (!live.length) return null;
   return el('div', { class: 'deals' }, live.slice(0, 3).map((d) => el('span', { class: 'deal ' + d.tone, 'data-ends': d.endsAt ?? null, 'data-label': d.label, 'data-tone': d.tone }, dealLabel(d))));
 }
@@ -240,7 +240,7 @@ setInterval(() => {
   }
 }, 30000);
 
-/** One store card. o = { store, title, subs[], amount, per, url, win, diffPct, deals[], delivery } */
+/** One store card. o = { store, title, seller, subs[], amount, before, offPct, per, url, win, diffPct, deals[], delivery } */
 function offerCard(o) {
   const card = el(
     'a',
@@ -255,14 +255,17 @@ function offerCard(o) {
         el('div', { class: 'o-store' }, el('span', { class: 'sdot', style: { background: o.store.color } }), o.store.name),
         el('div', { class: 'o-title', title: o.title }, o.title),
         dealsRow(o.deals),
+        o.seller ? el('div', { class: 'o-seller' }, '🏪 ', el('span', {}, 'فروشنده: '), el('b', {}, o.seller)) : null,
         ...o.subs.filter(Boolean).map((s) => el('div', { class: 'o-sub' }, s)),
         shipLine(o.delivery),
       ),
       el(
         'div',
         { class: 'o-price' },
+        o.before && o.before > o.amount * 1.005 ? el('div', { class: 'was' }, fa(Math.round(o.before))) : null,
         el('div', { class: 'amt' }, fa(Math.round(o.amount)), ' ', el('small', {}, 'تومان')),
         o.per ? el('div', { class: 'per' }, o.per) : null,
+        o.offPct >= 1 ? el('span', { class: 'off' }, `${fa(o.offPct)}٪ تخفیف`) : null,
         !o.win && o.diffPct > 0 ? el('span', { class: 'diff' }, `+${fa(o.diffPct)}٪`) : null,
       ),
     ),
@@ -303,14 +306,18 @@ function groceryCards(it) {
     const r = it.sources[s.id];
     const b = r.best;
     const pack = b.size ? `بسته ${formatSize(b.size)}${r.packs > 1 ? ` × ${fa(r.packs)}` : ''} — ${formatToman(b.price)}` : formatToman(b.price);
+    const discounted = b.originalPrice > b.price;
     const unit = b.unitPrice != null ? `${unitLabel(b.size.kind)}: ${formatToman(b.unitPrice)}` : null;
     const min = r.minPack?.size && b.size && r.minPack.size.value < b.size.value ? `حداقل خرید: ${formatSize(r.minPack.size)} — ${formatToman(r.minPack.price)}` : b.size ? `حداقل خرید: ${formatSize(b.size)}` : null;
     const key = groceryKey(it, r);
     return offerCard({
       store: s,
       title: b.title,
-      subs: [[pack, b.store].filter(Boolean).join(' • '), [unit, min].filter(Boolean).join(' • ')],
+      seller: b.store,
+      subs: [pack, [unit, min].filter(Boolean).join(' • ')],
       amount: key,
+      before: discounted ? (key * b.originalPrice) / b.price : null,
+      offPct: discounted ? pct(b.originalPrice, b.price) : 0,
       per: it.byUnit && b.unitPrice != null ? unitLabel(b.size.kind) : it.qty ? `برای ${it.qty.kind === 'count' ? fa(it.qty.value) + ' عدد' : formatSize(it.qty)}` : null,
       url: b.url,
       win: s.id === ok[0].id,
@@ -417,12 +424,14 @@ function renderProduct(res) {
     const offers = res.sources[s.id].offers;
     const o = offers[0];
     const more = offers.length > 1 ? `${fa(offers.length - 1)} پیشنهاد دیگر از ${formatToman(offers[1].price)}` : null;
-    const off = pct(o.originalPrice || 0, o.price) >= 1 ? `${fa(pct(o.originalPrice, o.price))}٪ تخفیف` : null;
     return offerCard({
       store: s,
       title: o.title,
-      subs: [o.seller && `فروشنده: ${o.seller}`, more, ref?.source === s.id ? '📍 همین سایت' : null],
-      deals: o.deals?.length ? o.deals : off ? [{ label: off, tone: 'promo' }] : [],
+      seller: o.seller,
+      subs: [more, ref?.source === s.id ? '📍 همین سایت' : null],
+      before: o.originalPrice > o.price ? o.originalPrice : null,
+      offPct: o.originalPrice > o.price ? pct(o.originalPrice, o.price) : 0,
+      deals: o.deals,
       delivery: o.delivery,
       amount: o.price,
       url: o.url,

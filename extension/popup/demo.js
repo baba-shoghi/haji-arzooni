@@ -14,10 +14,10 @@ const ITEMS = {
     byUnit: true,
     winner: 'snappfood',
     sources: {
-      snapp: offer('نارنگی پاکستانی 1 کیلوگرمی', 189000, kg(1000), null, 1, null, { deals: [{ label: '۱۰٪ تخفیف', tone: 'promo' }, { label: 'کالابرگ', tone: 'info' }] }),
-      snappfood: offer('نارنگی 1 کیلوگرم', 230000 * 0.7, kg(1000), 'سوپر میوه فروشی گیشا', 1, { size: kg(500), price: 80500 }, { deals: [{ label: '🎉 پارتی', tone: 'party' }, { label: '۳۰٪ تخفیف', tone: 'promo' }], delivery: { fee: 79000 } }),
+      snapp: offer('نارنگی پاکستانی 1 کیلوگرمی', 189000, kg(1000), 'سوپرمارکت اتفاقی - یاران دریان', 1, null, { originalPrice: 210000, delivery: { fee: 36500 }, deals: [{ label: '۱۰٪ تخفیف', tone: 'promo' }, { label: 'کالابرگ', tone: 'info' }] }),
+      snappfood: offer('نارنگی 1 کیلوگرم', 230000 * 0.7, kg(1000), 'سوپر میوه فروشی گیشا', 1, { size: kg(500), price: 80500 }, { originalPrice: 230000, deals: [{ label: '🎉 پارتی', tone: 'party' }, { label: '۳۰٪ تخفیف', tone: 'promo' }], delivery: { fee: 79000 } }),
       okala: { status: 'error', code: 'auth', message: 'برای اکالا یک‌بار در okala.com وارد شوید' },
-      digikala: offer('نارنگی ژاپنی Fresh وزن 1 کیلوگرم', 211200, kg(1000), null, 1, null, { deals: [{ label: 'پیشنهاد شگفت انگیز', tone: 'flash', endsAt: Date.now() + 13459e3 }, { label: '۲۷٪ تخفیف', tone: 'promo' }] }),
+      digikala: offer('نارنگی ژاپنی Fresh وزن 1 کیلوگرم', 211200, kg(1000), 'دیجی‌کالا', 1, null, { originalPrice: 289300, deals: [{ label: 'پیشنهاد شگفت انگیز', tone: 'flash', endsAt: Date.now() + 13459e3 }, { label: '۲۷٪ تخفیف', tone: 'promo' }] }),
     },
   },
   '2 کیلو گوجه فرنگی': {
