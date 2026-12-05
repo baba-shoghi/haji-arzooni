@@ -27,8 +27,12 @@ async function getJson(ctx, url) {
   if (res.status === 401 || res.status === 403) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'auth', status: res.status });
   // Okala's firewall answers with an HTML "Request Rejected" page (non-standard status).
   if (!res.ok && /text\/html/.test(res.headers.get('content-type') ?? '')) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'blocked', status: res.status });
-  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http' });
-  return res.json();
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { code: 'http', status: res.status });
+  try {
+    return await res.json();
+  } catch {
+    throw Object.assign(new Error('non-JSON response'), { code: 'http', status: res.status });
+  }
 }
 
 async function fetchSize(ctx, productId, storeId) {

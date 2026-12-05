@@ -41,7 +41,8 @@ async function searchProvider(p, parsed, ctx) {
       cost: costFor(best, parsed.qty),
     };
   } catch (e) {
-    return { status: 'error', code: e.code ?? 'http', httpStatus: e.status, message: ERROR_TEXT[e.code] ?? ERROR_TEXT.http };
+    const code = e.name === 'AbortError' || e.name === 'TimeoutError' ? 'timeout' : e.code ?? 'http';
+    return { status: 'error', code, httpStatus: e.status, message: ERROR_TEXT[code] ?? ERROR_TEXT.http };
   }
 }
 
