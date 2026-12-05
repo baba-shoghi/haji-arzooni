@@ -56,5 +56,70 @@
     if (fabLabel && fabLabel.textContent !== text) fabLabel.textContent = text;
   }
 
-  globalThis.gcPanel = { open, close, mountFab, setFabLabel, isOpen: () => !!panel };
+  // ---- availability probe: only show compare buttons where other stores have the item ----
+  const queue = [];
+  let running = 0;
+  const MAX_PARALLEL = 2;
+  function pump() {
+    while (running < MAX_PARALLEL && queue.length) {
+      const { msg, resolve } = queue.shift();
+      running++;
+      chrome.runtime
+        .sendMessage({ type: 'probe', ...msg })
+        .then((r) => resolve(r?.ok ? r : { available: false }))
+        .catch(() => resolve({ available: false }))
+        .finally(() => {
+          running--;
+          pump();
+        });
+    }
+  }
+  /** Ask the background whether `msg.q` is sold elsewhere. Resolves { available, cheaper? }. */
+  function probe(msg) {
+    return new Promise((resolve) => {
+      queue.push({ msg, resolve });
+      pump();
+    });
+  }
+  /** Run `fn` once when `el` first scrolls near the viewport. */
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        e.target.__gcVisible?.();
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  function whenVisible(el, fn) {
+    el.__gcVisible = fn;
+    io.observe(el);
+  }
+
+  const COMPARE_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>';
+  const STORE_FA = { snapp: 'اسنپ‌مارکت', snappfood: 'اسنپ‌فود', okala: 'اکالا', digikala: 'دیجی‌کالا', technolife: 'تکنولایف' };
+
+  /** Minimal round icon button; orange dot + tooltip when it's cheaper elsewhere. */
+  function iconButton(probeResult, onClick, extraClass = '') {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gc-icon-btn ' + extraClass;
+    b.innerHTML = COMPARE_ICON;
+    const c = probeResult?.cheaper;
+    if (c) {
+      b.classList.add('gc-cheaper');
+      b.title = `${c.pct.toLocaleString('fa-IR')}٪ ارزون‌تر در ${STORE_FA[c.store] ?? c.store}${c.shop ? ` (${c.shop})` : ''} — مقایسه`;
+    } else b.title = 'مقایسه قیمت با فروشگاه‌های دیگر';
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClick();
+    });
+    return b;
+  }
+
+  globalThis.gcPanel = { open, close, mountFab, setFabLabel, isOpen: () => !!panel, probe, whenVisible, iconButton };
 })();

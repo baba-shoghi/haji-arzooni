@@ -53,7 +53,7 @@
     let size = '';
     for (const el of root.querySelectorAll('p, span')) {
       if (stopAt && stopAt.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) break;
-      if (el.children.length || el.closest('[data-testid="AddProductButton"]') || el.closest('.gc-inline-btn, .gc-card-btn, .gc-fab')) continue;
+      if (el.children.length || el.closest('[data-testid="AddProductButton"]') || el.closest('.gc-icon-btn, .gc-fab')) continue;
       const t = toLatin(el.textContent.trim());
       if (PRICE_RE.test(t)) {
         const price = parseInt(t.replace(/[^\d]/g, ''), 10);
@@ -74,53 +74,48 @@
     return { name, ref: offer && { ...offer, title: name, store: 'همین فروشگاه' } };
   }
 
+  // Menu cards: probe each card once it scrolls into view; add the icon only if other stores have it.
   function addCardButtons() {
     for (const card of document.querySelectorAll('[data-testid^="ProductCard-p:"], [data-testid^="ProductCarouselCard-p:"]')) {
       if (card.dataset.gc) continue;
       const name = card.querySelector('h3')?.textContent.trim();
       if (!name) continue;
-      card.dataset.gc = '1';
-      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gc-card-btn';
-      b.textContent = 'مقایسه';
-      b.title = `مقایسه قیمت «${name}» در فروشگاه‌های دیگر`;
-      b.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation(); // don't open the product page underneath
+      card.dataset.gc = 'pending';
+      panel.whenVisible(card, async () => {
         const offer = firstOffer(card);
-        panel.open({ mode: 'grocery', q: name, ref: offer && { ...offer, title: name, store: vendorName() } });
+        const ref = offer && { ...offer, title: name, store: vendorName() };
+        const res = await panel.probe({ mode: 'grocery', q: name, ref });
+        card.dataset.gc = res.available ? 'yes' : 'no';
+        if (!res.available || !card.isConnected) return;
+        if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+        card.append(panel.iconButton(res, () => panel.open({ mode: 'grocery', q: name, ref }), 'gc-on-card'));
       });
-      card.append(b);
     }
   }
 
-  // Product page: a «مقایسه» pill next to each size row's «افزودن» (that row's size & price as ref).
+  // Product page: an icon next to each size row's «افزودن», only if other stores have it.
+  let pdpProbe = null; // { name, promise }
   function addPdpButtons(pdp) {
     const adds = [...document.querySelectorAll('[data-testid="AddProductButton"]')].filter(
       (b) => !b.dataset.gc && !b.closest('[data-testid^="ProductCard-p:"], [data-testid^="ProductCarouselCard-p:"]'),
     );
+    if (!adds.length) return;
+    if (pdpProbe?.name !== pdp.name) pdpProbe = { name: pdp.name, promise: panel.probe({ mode: 'grocery', q: pdp.name, ref: pdp.ref && { ...pdp.ref, store: vendorName() } }) };
     for (const add of adds) {
-      add.dataset.gc = '1';
+      add.dataset.gc = 'pending';
       let row = add.parentElement;
       let offer = null;
       for (let i = 0; i < 6 && row; i++, row = row.parentElement) {
         offer = firstOffer(row);
         if (offer?.size) break;
       }
-      const anchor = add.parentElement?.parentElement ?? add; // wrapper around «افزودن»
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gc-inline-btn';
-      b.textContent = 'مقایسه';
-      b.title = `مقایسه قیمت «${pdp.name}» در فروشگاه‌های دیگر`;
-      b.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        panel.open({ mode: 'grocery', q: pdp.name, ref: offer && { ...offer, title: pdp.name, store: vendorName() } });
+      const ref = offer && { ...offer, title: pdp.name, store: vendorName() };
+      pdpProbe.promise.then((res) => {
+        add.dataset.gc = res.available ? 'yes' : 'no';
+        if (!res.available || !add.isConnected) return;
+        const anchor = add.parentElement?.parentElement ?? add; // wrapper around «افزودن»
+        anchor.parentElement.insertBefore(panel.iconButton(res, () => panel.open({ mode: 'grocery', q: pdp.name, ref }), 'gc-inline'), anchor);
       });
-      anchor.parentElement.insertBefore(b, anchor);
     }
   }
 

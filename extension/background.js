@@ -1,6 +1,7 @@
 // Service worker: owns all cross-site requests (host_permissions bypass CORS here),
 // keeps settings, and exposes a "compare" message for the popup / in-page panel.
-import { compareList, compareProduct } from './core/compare.js';
+import { compareList, compareProduct, compareItem } from './core/compare.js';
+import { parseSize, unitPrice } from './core/normalize.js';
 import { resolveOfferUrl } from './core/links.js';
 
 const DEFAULT_LOC = { lat: 35.7219, lng: 51.3347, source: 'default' }; // Tehran
@@ -57,9 +58,57 @@ async function runCompare(lines) {
   return result;
 }
 
+// ---- probe: is this item sold elsewhere (and cheaper)? Used to decide whether to show
+// the in-page compare button at all. Cached so scrolling a menu doesn't re-query.
+const probeCache = new Map(); // key → { at, value }
+const PROBE_TTL = 30 * 60_000;
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+async function probe(msg) {
+  const key = `${msg.mode}|${norm(msg.q)}|${msg.ref?.store ?? msg.ref?.source ?? ''}|${msg.ref?.size ?? ''}|${msg.ref?.price ?? ''}`;
+  const hit = probeCache.get(key);
+  if (hit && Date.now() - hit.at < PROBE_TTL) return hit.value;
+
+  let value = { available: false };
+  if (msg.mode === 'products') {
+    const res = await compareProduct(norm(msg.q), { fetch: (u, o) => fetch(u, o) });
+    const others = Object.entries(res.sources).filter(([sid, r]) => sid !== msg.ref?.source && r.status === 'ok');
+    if (others.length) {
+      value = { available: true };
+      const here = res.sources[msg.ref?.source];
+      const [bestId, best] = others.sort((a, b) => a[1].offers[0].price - b[1].offers[0].price)[0];
+      if (here?.status === 'ok' && best.offers[0].price < here.offers[0].price * 0.99)
+        value.cheaper = { store: bestId, pct: Math.round((1 - best.offers[0].price / here.offers[0].price) * 100) };
+    }
+  } else {
+    const { loc, udid } = await getSettings();
+    const it = await compareItem(norm(msg.q), { lat: loc.lat, lng: loc.lng, udid, okalaToken: await getOkalaToken(), fetch: (u, o) => fetch(u, o) });
+    // Other stores = every result except the very shop the user is looking at.
+    const offers = Object.entries(it.sources)
+      .filter(([, r]) => r.status === 'ok')
+      .map(([sid, r]) => ({ sid, ...r.best }))
+      .filter((o) => !(msg.ref?.store && o.store === msg.ref.store));
+    if (offers.length) {
+      value = { available: true };
+      if (msg.ref?.price) {
+        const size = parseSize(msg.ref.size || msg.q);
+        const mine = unitPrice(msg.ref.price, size);
+        const comparable = offers.filter((o) => mine != null && o.unitPrice != null && o.size?.kind === size.kind);
+        const best = comparable.sort((a, b) => a.unitPrice - b.unitPrice)[0];
+        if (best && best.unitPrice < mine * 0.98) value.cheaper = { store: best.sid, shop: best.store, pct: Math.round((1 - best.unitPrice / mine) * 100) };
+      }
+    }
+  }
+  probeCache.set(key, { at: Date.now(), value });
+  if (probeCache.size > 500) probeCache.delete(probeCache.keys().next().value);
+  return value;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     switch (msg?.type) {
+      case 'probe':
+        return { ok: true, ...(await probe(msg)) };
       case 'compare':
         return { ok: true, result: await runCompare(msg.lines ?? []) };
       case 'compareProduct':

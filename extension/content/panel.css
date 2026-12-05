@@ -46,40 +46,36 @@
 .gc-panel.gc-open { opacity: 1; transform: none; }
 .gc-panel iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-/* Small «مقایسه» pill on Snappfood menu cards */
-.gc-card-btn {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 5;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(to left, #059669, #0d9488);
-  color: #fff;
-  font: 700 11px/1 Vazirmatn, Tahoma, sans-serif;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
-  cursor: pointer;
-}
-.gc-card-btn:hover { filter: brightness(1.08); }
-
-/* Inline pill next to «افزودن» / under the product title */
-.gc-inline-btn {
+/* Minimal icon-only compare button (Snappfood cards, next to «افزودن», under product titles) */
+.gc-icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   flex: none;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline: 8px;
-  padding: 8px 12px;
-  border: 1px solid rgba(16, 185, 129, 0.6);
-  border-radius: 999px;
-  background: #ecfdf5;
-  color: #047857;
-  font: 700 12px/1 Vazirmatn, Tahoma, sans-serif;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #059669;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: transform 0.15s, background 0.15s, color 0.15s;
 }
-.gc-inline-btn:hover { background: #10b981; color: #fff; }
-.gc-inline-btn svg { width: 14px; height: 14px; }
-.gc-title-btn { margin: 10px 0 4px; }
+.gc-icon-btn svg { width: 15px; height: 15px; }
+.gc-icon-btn:hover { transform: scale(1.08); background: #10b981; color: #fff; }
+.gc-icon-btn.gc-cheaper::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f97316;
+  border: 2px solid #fff;
+}
+.gc-icon-btn.gc-on-card { position: absolute; top: 8px; left: 8px; z-index: 5; }
+.gc-icon-btn.gc-inline { align-self: center; margin-inline: 8px; }
+.gc-icon-btn.gc-title { margin: 8px 0 4px; width: 32px; height: 32px; }
