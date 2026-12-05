@@ -44,12 +44,13 @@
   btn.title = 'مقایسه با اکالا و دیجی‌کالا';
 
   let panel = null;
-  btn.addEventListener('click', () => {
-    if (panel) {
-      panel.remove();
-      panel = null;
-      return;
-    }
+  function closePanel() {
+    panel?.remove();
+    panel = null;
+  }
+  /** Open the compare panel; with `q` it runs the comparison right away. `ref` = this shop's offer. */
+  function openPanel(q, ref) {
+    closePanel();
     panel = document.createElement('div');
     panel.className = 'gc-panel';
     const close = document.createElement('button');
@@ -57,13 +58,93 @@
     close.type = 'button';
     close.textContent = '×';
     close.setAttribute('aria-label', 'بستن');
-    close.addEventListener('click', () => btn.click());
+    close.addEventListener('click', closePanel);
+    const params = new URLSearchParams({ embedded: '1' });
+    if (q) params.set('q', q);
+    if (ref) params.set('ref', JSON.stringify(ref));
     const frame = document.createElement('iframe');
-    frame.src = chrome.runtime.getURL('popup/popup.html') + '?embedded=1';
+    frame.src = chrome.runtime.getURL('popup/popup.html') + '?' + params;
     frame.title = 'مقایسه قیمت';
     panel.append(close, frame);
     document.body.append(panel);
-  });
+  }
 
+  btn.addEventListener('click', () => {
+    if (panel) return closePanel();
+    const pdp = location.hostname.endsWith('snappfood.ir') ? pdpProduct() : null;
+    openPanel(pdp?.name, pdp?.ref);
+  });
   document.body.append(btn);
+
+  // ---- Snappfood: per-product compare buttons (menu cards) + product page ----
+  if (!location.hostname.endsWith('snappfood.ir')) return;
+
+  const toLatin = (s) => s.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const PRICE_RE = /^[\d٬,\s]{4,}$/;
+  const SIZE_RE = /(\d|کیلو|گرم|لیتر|عدد|بسته)/;
+
+  /** First (size, price) pair among the text leaves of `root`, in document order. */
+  function firstOffer(root, stopAt) {
+    let size = '';
+    for (const el of root.querySelectorAll('p, span')) {
+      if (stopAt && stopAt.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) break;
+      if (el.children.length || el.closest('[data-testid="AddProductButton"]')) continue;
+      const t = toLatin(el.textContent.trim());
+      if (PRICE_RE.test(t)) {
+        const price = parseInt(t.replace(/[^\d]/g, ''), 10);
+        if (price > 0) return { size, price };
+      } else if (SIZE_RE.test(t) && t.length < 40) size = t;
+    }
+    return null;
+  }
+
+  function vendorName() {
+    return document.querySelector('h1')?.textContent.trim() || document.title.replace(/خرید از | با بهترین.*$/g, '').trim();
+  }
+
+  // Product page: /…/product/<name>-pp:<id>/
+  function pdpProduct() {
+    const m = decodeURIComponent(location.pathname).match(/\/product\/(.+?)-pp:\d+/);
+    if (!m) return null;
+    const name = m[1].replace(/[-_]+/g, ' ').trim();
+    const reviews = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('نظر'));
+    const offer = firstOffer(document.body, reviews);
+    return { name, ref: offer && { ...offer, title: name, store: 'همین فروشگاه' } };
+  }
+
+  function addCardButtons() {
+    for (const card of document.querySelectorAll('[data-testid^="ProductCard-p:"], [data-testid^="ProductCarouselCard-p:"]')) {
+      if (card.dataset.gc) continue;
+      const name = card.querySelector('h3')?.textContent.trim();
+      if (!name) continue;
+      card.dataset.gc = '1';
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gc-card-btn';
+      b.textContent = 'مقایسه';
+      b.title = `مقایسه قیمت «${name}» در فروشگاه‌های دیگر`;
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation(); // don't open the product page underneath
+        const offer = firstOffer(card);
+        openPanel(name, offer && { ...offer, title: name, store: vendorName() });
+      });
+      card.append(b);
+    }
+  }
+
+  // The menu is a virtualized list → re-scan as cards mount. Also relabel the FAB on product pages.
+  let scheduled = false;
+  new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      addCardButtons();
+      const pdp = pdpProduct();
+      btn.textContent = pdp ? `مقایسه «${pdp.name}»` : 'مقایسه قیمت';
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+  addCardButtons();
 })();

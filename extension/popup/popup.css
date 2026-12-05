@@ -81,6 +81,10 @@ form { display: grid; gap: 8px; margin: 8px 0; }
 .offer .cost { text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .offer.win .cost { color: var(--win); font-weight: 700; }
 .offer .na { color: var(--muted); grid-column: 2 / 4; }
+.ref { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 10px 0; background: var(--surface); }
+.ref .verdict { font-weight: 700; margin-top: 2px; }
+.ref .verdict.cheaper { color: var(--accent); }
+.ref .verdict.best { color: var(--win); }
 .totals { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 .totals h2 { font-size: 13px; margin: 0 0 4px; }
 .totals div { display: flex; justify-content: space-between; padding: 2px 0; }

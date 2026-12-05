@@ -1,4 +1,4 @@
-import { formatToman, unitLabel } from '../core/normalize.js';
+import { formatToman, unitLabel, parseSize, unitPrice } from '../core/normalize.js';
 
 const STORES = [
   { id: 'snapp', name: 'اسنپ‌مارکت', home: 'https://snapp.market/' },
@@ -10,8 +10,21 @@ const nameOf = Object.fromEntries(STORES.map((s) => [s.id, s.name]));
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-if (params.has('q')) document.body.classList.add('tab');
 if (params.has('embedded')) document.body.classList.add('embedded');
+else if (params.has('q')) document.body.classList.add('tab');
+
+// The offer of the shop the user is looking at (from the Snappfood card / product page).
+let ref = null;
+try {
+  ref = params.has('ref') ? JSON.parse(params.get('ref')) : null;
+  if (ref) {
+    const size = parseSize(ref.size || ref.title);
+    ref.sizeParsed = size.kind ? size : null;
+    ref.unitPrice = unitPrice(ref.price, size);
+  }
+} catch {
+  ref = null;
+}
 
 const send = (msg) => chrome.runtime.sendMessage(msg);
 
@@ -87,9 +100,37 @@ function offerRow(sid, r, isWin) {
   return row;
 }
 
+/** "This shop" vs the best offer found elsewhere, compared per kg/liter when possible. */
+function refCard(item) {
+  const card = el('section', { class: 'ref' });
+  const unit = ref.unitPrice != null ? ` (${unitLabel(ref.sizeParsed.kind)}: ${formatToman(ref.unitPrice)})` : '';
+  card.append(el('div', {}, `${ref.store || 'همین فروشگاه'}: ${ref.size ? ref.size + ' — ' : ''}${formatToman(ref.price)}${unit}`));
+
+  const best = item.winner && item.sources[item.winner].best;
+  let verdict = 'چیزی برای مقایسه پیدا نشد';
+  let cls = '';
+  if (best) {
+    const comparable = ref.unitPrice != null && best.unitPrice != null && ref.sizeParsed.kind === best.size?.kind;
+    const mine = comparable ? ref.unitPrice : ref.price;
+    const theirs = comparable ? best.unitPrice : best.price;
+    const where = `${nameOf[item.winner]}${best.store ? ' · ' + best.store : ''}`;
+    if (theirs < mine * 0.98) {
+      const pct = Math.round((1 - theirs / mine) * 100);
+      verdict = `${pct.toLocaleString('fa-IR')}٪ ارزون‌تر در ${where}${comparable ? ` (${unitLabel(best.size.kind)}: ${formatToman(theirs)})` : ''}`;
+      cls = 'cheaper';
+    } else {
+      verdict = 'همین‌جا ارزون‌ترینه ✓';
+      cls = 'best';
+    }
+  }
+  card.append(el('div', { class: 'verdict ' + cls }, verdict));
+  return card;
+}
+
 function render({ items, totals, mixed }) {
   const out = $('results');
   out.replaceChildren();
+  if (ref && items.length === 1) out.append(refCard(items[0]));
   for (const it of items) {
     const card = el('section', { class: 'item' }, el('h2', {}, it.raw));
     for (const s of STORES) card.append(offerRow(s.id, it.sources[s.id], it.winner === s.id));
