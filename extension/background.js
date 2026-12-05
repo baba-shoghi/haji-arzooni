@@ -4,6 +4,13 @@ import { compareList, compareProduct, compareItem } from './core/compare.js';
 import { parseSize, unitPrice } from './core/normalize.js';
 import { resolveOfferUrl } from './core/links.js';
 
+/** fetch with a time limit, so one slow shop can't stall a whole comparison. */
+function tfetch(url, opts = {}) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 10_000);
+  return fetch(url, { ...opts, signal: c.signal }).finally(() => clearTimeout(t));
+}
+
 const DEFAULT_LOC = { lat: 35.7219, lng: 51.3347, source: 'default' }; // Tehran
 
 async function getSettings() {
@@ -50,7 +57,7 @@ async function runCompare(lines) {
     lng: loc.lng,
     udid,
     okalaToken: await getOkalaToken(),
-    fetch: (u, o) => fetch(u, o),
+    fetch: tfetch,
   };
   const result = await compareList(lines, ctx);
   // Okala rejected the token → forget it so the popup asks for login again.
@@ -64,14 +71,31 @@ const probeCache = new Map(); // key → { at, value }
 const PROBE_TTL = 30 * 60_000;
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
+// Debug counters (inspect from the service worker console: self.__gcStats).
+self.__gcStats = { probes: 0, cached: 0, done: 0, failed: 0, last: [] };
+
 async function probe(msg) {
+  self.__gcStats.probes++;
+  try {
+    const v = await probeInner(msg);
+    self.__gcStats.done++;
+    self.__gcStats.last = [msg.q, ...self.__gcStats.last].slice(0, 5);
+    return v;
+  } catch (e) {
+    self.__gcStats.failed++;
+    self.__gcStats.lastError = String(e?.stack ?? e).slice(0, 300);
+    throw e;
+  }
+}
+
+async function probeInner(msg) {
   const key = `${msg.mode}|${norm(msg.q)}|${msg.ref?.store ?? msg.ref?.source ?? ''}|${msg.ref?.size ?? ''}|${msg.ref?.price ?? ''}`;
   const hit = probeCache.get(key);
   if (hit && Date.now() - hit.at < PROBE_TTL) return hit.value;
 
   let value = { available: false };
   if (msg.mode === 'products') {
-    const res = await compareProduct(norm(msg.q), { fetch: (u, o) => fetch(u, o) });
+    const res = await compareProduct(norm(msg.q), { fetch: tfetch });
     const others = Object.entries(res.sources).filter(([sid, r]) => sid !== msg.ref?.source && r.status === 'ok');
     if (others.length) {
       value = { available: true };
@@ -82,12 +106,12 @@ async function probe(msg) {
     }
   } else {
     const { loc, udid } = await getSettings();
-    const it = await compareItem(norm(msg.q), { lat: loc.lat, lng: loc.lng, udid, okalaToken: await getOkalaToken(), fetch: (u, o) => fetch(u, o) });
+    const it = await compareItem(norm(msg.q), { lat: loc.lat, lng: loc.lng, udid, okalaToken: await getOkalaToken(), fetch: tfetch });
     // Other stores = every result except the very shop the user is looking at.
     const offers = Object.entries(it.sources)
       .filter(([, r]) => r.status === 'ok')
       .map(([sid, r]) => ({ sid, ...r.best }))
-      .filter((o) => !(msg.ref?.store && o.store === msg.ref.store));
+      .filter((o) => !(msg.ref?.store && o.store === msg.ref.store) && !(msg.ref?.source && o.sid === msg.ref.source));
     if (offers.length) {
       value = { available: true };
       if (msg.ref?.price) {
@@ -112,7 +136,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'compare':
         return { ok: true, result: await runCompare(msg.lines ?? []) };
       case 'compareProduct':
-        return { ok: true, result: await compareProduct(String(msg.title ?? ''), { fetch: (u, o) => fetch(u, o) }) };
+        return { ok: true, result: await compareProduct(String(msg.title ?? ''), { fetch: tfetch }) };
       case 'getStatus': {
         const { loc } = await getSettings();
         return { ok: true, loc, okalaLoggedIn: !!(await getOkalaToken()) };
@@ -120,7 +144,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'openOffer': {
         // Open the product in its own shop (Snappfood links are resolved here first).
         const { loc } = await getSettings();
-        const url = await resolveOfferUrl({ url: msg.url, open: msg.open }, { lat: loc.lat, lng: loc.lng, fetch: (u, o) => fetch(u, o) });
+        const url = await resolveOfferUrl({ url: msg.url, open: msg.open }, { lat: loc.lat, lng: loc.lng, fetch: tfetch });
         if (!/^https:\/\//.test(url ?? '')) return { ok: false };
         await chrome.tabs.create({ url });
         return { ok: true, url };

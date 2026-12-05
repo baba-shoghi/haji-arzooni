@@ -1,7 +1,11 @@
 // Relevance filtering and ranking of search results against what the user asked for.
 import { normalizeText, parseSize, unitPrice } from './normalize.js';
 
-const STOP = new Set(['و', 'با', 'از', 'در', 'به', 'برای', 'یک', 'هر', 'تازه', 'fresh']);
+// Filler words shops put in titles ("وزن 1.8 کیلوگرم", "مقدار 900 گرم", "± 50 گرم") — never required to match.
+const STOP = new Set([
+  'و', 'با', 'از', 'در', 'به', 'برای', 'یک', 'هر', 'تازه', 'fresh',
+  'وزن', 'مقدار', 'حجم', 'ظرفیت', 'بسته', 'پک', 'مدل', 'نوع', 'عدد', 'عددی', 'تقریبی', 'حدود', 'حدودا', 'درجه', 'یک',
+]);
 
 /** Parse one shopping-list line, e.g. "2 کیلو گوجه فرنگی" or "ماست پاک 900 گرمی". */
 export function parseLine(line) {

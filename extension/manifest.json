@@ -34,7 +34,8 @@
     "https://*.digikala.com/*",
     "https://www.technolife.com/*",
     "https://*.technolife.com/*",
-    "https://api.digikalajet.ir/*"
+    "https://api.digikalajet.ir/*",
+    "https://www.digikalajet.com/*"
   ],
   "content_scripts": [
     {
@@ -76,6 +77,24 @@
         "content/okala.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://snapp.market/*",
+        "https://www.okala.com/*",
+        "https://okala.com/*",
+        "https://www.digikalajet.com/*",
+        "https://www.digikala.com/supermarket/*",
+        "https://www.digikala.com/fresh/*"
+      ],
+      "js": [
+        "content/panel.js",
+        "content/cards.js"
+      ],
+      "css": [
+        "content/panel.css"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
@@ -92,7 +111,10 @@
         "https://snappfood.ir/*",
         "https://www.digikala.com/*",
         "https://www.technolife.com/*",
-        "https://technolife.com/*"
+        "https://technolife.com/*",
+        "https://www.okala.com/*",
+        "https://okala.com/*",
+        "https://www.digikalajet.com/*"
       ]
     }
   ],

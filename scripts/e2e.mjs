@@ -64,6 +64,11 @@ await send('Page.enable', {}, sessionId);
 await sleep(Number(wait) * 1000);
 
 const evalIn = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true }, sessionId)).result?.result?.value;
+// Optional: run JS in the page (e.g. seed localStorage), then wait AFTER_WAIT seconds more.
+if (process.env.AFTER_JS) {
+  console.log('after_js:', JSON.stringify(await evalIn(process.env.AFTER_JS)));
+  await sleep(Number(process.env.AFTER_WAIT ?? 5) * 1000);
+}
 const report = await evalIn(`(() => {
   const st = {}; for (const c of document.querySelectorAll('[data-gc]')) st[c.dataset.gc] = (st[c.dataset.gc] || 0) + 1;
   return { url: location.href.slice(0, 90), fab: !!document.querySelector('.gc-fab'), fabText: document.querySelector('.gc-fab')?.textContent,
@@ -79,6 +84,10 @@ if (sw) {
   const { result: { sessionId: swS } } = await send('Target.attachToTarget', { targetId: sw.targetId, flatten: true });
   const r = await send('Runtime.evaluate', { expression: 'chrome.storage.local.get(null).then(o => JSON.stringify(Object.keys(o)))', awaitPromise: true, returnByValue: true }, swS);
   console.log('storage keys:', r.result?.result?.value);
+  if (process.env.SW_JS) {
+    const q = await send('Runtime.evaluate', { expression: process.env.SW_JS, awaitPromise: true, returnByValue: true }, swS);
+    console.log('sw_js:', JSON.stringify(q.result?.result?.value ?? q.result?.exceptionDetails?.exception?.description));
+  }
 }
 if (shot) {
   const s = await send('Page.captureScreenshot', { format: 'png' }, sessionId);

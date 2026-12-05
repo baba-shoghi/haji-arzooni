@@ -114,3 +114,10 @@ test('outlier guard drops listing errors but keeps real party / flash deals', ()
   assert.equal(ranked[0].price, 20000); // party kept
   assert.ok(!ranked.some((p) => p.price === 9000)); // typo-like price dropped
 });
+
+test('filler words in shop titles are not required to match', () => {
+  const p = parseLine('ماست پرچرب کاله وزن 1.8 کیلوگرم');
+  assert.deepEqual(p.tokens, ['ماست', 'پرچرب', 'کاله']);
+  assert.equal(relevance(p.tokens, 'ماست پرچرب کاله - 1.8 کیلوگرم'), 1);
+  assert.equal(relevance(parseLine('ماست کم چرب پگاه مقدار 1000 گرم').tokens, 'ماست کم چرب پگاه 1 کیلوگرمی'), 1);
+});

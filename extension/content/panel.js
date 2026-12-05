@@ -81,7 +81,7 @@
   // ---- availability probe: only show compare buttons where other stores have the item ----
   const queue = [];
   let running = 0;
-  const MAX_PARALLEL = 2;
+  const MAX_PARALLEL = 3;
   function pump() {
     while (running < MAX_PARALLEL && queue.length) {
       const { msg, resolve } = queue.shift();
