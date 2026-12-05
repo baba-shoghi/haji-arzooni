@@ -20,7 +20,9 @@
 
 <div align="center">
 
-[![ویدیوی معرفی حاجی ارزونی (۶۲ ثانیه)](docs/images/video-poster.png)](docs/video/haji-arzooni-demo.mp4)
+<video src="https://github.com/baba-shoghi/haji-arzooni/raw/refs/heads/main/docs/video/haji-arzooni-demo.mp4" poster="docs/images/video-poster.png" controls muted playsinline width="100%"></video>
+
+[![ویدیوی معرفی حاجی ارزونی (۶۲ ثانیه)](docs/images/video-poster.png)](https://github.com/baba-shoghi/haji-arzooni/releases/download/v0.5.6/haji-arzooni-demo.mp4)
 
 <sub>▶︎ ویدیوی معرفی، ۶۲ ثانیه (روی تصویر بزنید). همه‌چیزش واقعی است: اسکرین‌شات‌های زنده، خود رابط افزونه و قیمت‌های لحظه‌ای. قیمت‌های داخل ویدیو مربوط به لحظه‌ی ضبط (آذر ۱۴۰۵) است.</sub>
 
