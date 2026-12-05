@@ -68,7 +68,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: 'compare-selection', title: 'مقایسه قیمت «%s»', contexts: ['selection'] });
 });
-const PRODUCT_SITES = /(^|\.)(digikala\.com|technolife\.com|technolife\.ir|snappshop\.ir)$/;
+const PRODUCT_SITES = /(^|\.)(digikala\.com|technolife\.com|technolife\.ir)$/;
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== 'compare-selection' || !info.selectionText) return;
   // On general-merchandise sites compare as a product; elsewhere as groceries.

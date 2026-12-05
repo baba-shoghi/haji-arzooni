@@ -19,7 +19,6 @@ const STORES = {
   products: [
     { id: 'digikala', name: 'دیجی‌کالا', color: '#ef4444' },
     { id: 'technolife', name: 'تکنولایف', color: '#2563eb' },
-    { id: 'snappshop', name: 'اسنپ‌شاپ', color: '#14b8a6', soon: true },
   ],
 };
 const MODE = {
@@ -29,7 +28,7 @@ const MODE = {
     samples: [['🍊', 'نارنگی'], ['🥛', 'شیر کم‌چرب 1 لیتر'], ['🥚', 'تخم مرغ'], ['🍅', '2 کیلو گوجه فرنگی']],
   },
   products: {
-    subtitle: 'دیجی‌کالا، تکنولایف، اسنپ‌شاپ',
+    subtitle: 'دیجی‌کالا و تکنولایف',
     placeholder: 'نام کامل کالا، مثلاً:\nگوشی سامسونگ Galaxy A55 ظرفیت 256 گیگابایت رم 8',
     samples: [['📱', 'گوشی سامسونگ Galaxy A55 ظرفیت 256 گیگابایت رم 8 گیگابایت'], ['📱', 'گوشی شیائومی Redmi Note 14 Pro ظرفیت 256 گیگابایت رم 8 گیگابایت'], ['🎧', 'هدفون بی سیم اپل AirPods Pro 2']],
   },
@@ -171,7 +170,6 @@ for (const t of document.querySelectorAll('.tab')) t.addEventListener('click', (
 
 function renderChips() {
   const chips = STORES[mode].map((s) => {
-    if (s.soon) return el('span', { class: 'chip soon', title: 'به‌زودی' }, el('span', { class: 'sdot', style: { background: s.color } }), `${s.name} • به‌زودی`);
     if (s.id === 'okala' && !status.okalaLoggedIn)
       return el('a', { class: 'chip warn', href: OKALA_LOGIN, target: '_blank', title: 'برای اتصال به اکالا یک‌بار وارد شوید' }, el('span', { class: 'sdot', style: { background: 'var(--amber)' } }), 'اکالا • ورود');
     return el('span', { class: 'chip' }, el('span', { class: 'sdot', style: { background: s.color } }), s.name, svg(CHECK));
@@ -366,7 +364,7 @@ function renderGrocery({ items, totals, mixed }) {
 
 // ---------- products rendering ----------
 function renderProduct(res) {
-  const stores = STORES.products.filter((s) => !s.soon);
+  const stores = STORES.products;
   const ok = stores.filter((s) => res.sources[s.id]?.status === 'ok').sort((a, b) => res.sources[a.id].offers[0].price - res.sources[b.id].offers[0].price);
   const bad = stores.filter((s) => res.sources[s.id] && res.sources[s.id].status !== 'ok');
   const out = [];
