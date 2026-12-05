@@ -20,9 +20,9 @@
 
 <div align="center">
 
-[![ویدیوی معرفی حاجی ارزونی (۶۲ ثانیه)](docs/images/video-poster.png)](https://github.com/baba-shoghi/haji-arzooni/releases/download/v0.5.6/haji-arzooni-demo.mp4)
+[![ویدیوی معرفی حاجی ارزونی (۶۲ ثانیه)](docs/images/video-poster.png)](https://baba-shoghi.github.io/haji-arzooni/)
 
-<sub>▶︎ ویدیوی معرفی، ۶۲ ثانیه، ۱۰۸۰p (روی تصویر بزنید تا فایل mp4 دانلود شود). همه‌چیزش واقعی است: اسکرین‌شات‌های زنده، خود رابط افزونه و قیمت‌های لحظه‌ای. قیمت‌های داخل ویدیو مربوط به لحظه‌ی ضبط (آذر ۱۴۰۵) است.</sub>
+<sub>▶︎ ویدیوی معرفی، ۶۲ ثانیه، ۱۰۸۰p (روی تصویر بزنید تا در صفحه‌ی پروژه پخش شود). همه‌چیزش واقعی است: اسکرین‌شات‌های زنده، خود رابط افزونه و قیمت‌های لحظه‌ای. قیمت‌های داخل ویدیو مربوط به لحظه‌ی ضبط (آذر ۱۴۰۵) است.</sub>
 
 </div>
 
@@ -164,7 +164,7 @@ npm run try -- "2 کیلو گوجه فرنگی" "خیار"    # اجرای زن�
 - **Direct links:** every result has a deep link to the exact product page in its own store, verified by an automated real-Chrome link test (`npm run links`).
 - **Private:** no server, no analytics. Requests go straight from your browser to the stores; settings stay on your device.
 
-**Demo video:** [62 seconds, 1080p mp4](https://github.com/baba-shoghi/haji-arzooni/releases/download/v0.5.6/haji-arzooni-demo.mp4) (real UI, live prices).
+**Website and demo video:** <https://baba-shoghi.github.io/haji-arzooni/> (62 seconds, 1080p, real UI, live prices).
 
 **Install:** download the [latest release](../../releases/latest) (or clone), open `chrome://extensions`, enable *Developer mode*, choose *Load unpacked* and select the `extension` folder.
 
