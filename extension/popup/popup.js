@@ -653,7 +653,7 @@ $('list').addEventListener('keydown', (e) => {
     $('list').value = params.get('q');
     renderSamples();
     run();
-  } else if (!inExtension) {
+  } else if (!inExtension && !params.has('blank')) {
     $('list').value = MODE[mode].samples[0][1];
     run();
   }

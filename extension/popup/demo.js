@@ -49,23 +49,38 @@ const PRODUCT = {
   },
 };
 
+// Optional real data handed over by a host page (see docs/video/scene.html):
+// window.parent.__gcDemo = { items: { "<line>": {...} }, product: {...} }
+const injected = (() => {
+  try {
+    return window.parent !== window ? window.parent.__gcDemo : undefined;
+  } catch {
+    return undefined; // cross-origin parent
+  }
+})();
+
 export async function handle(msg) {
   await new Promise((r) => setTimeout(r, 450));
   switch (msg.type) {
     case 'getStatus':
       return { ok: true, loc: { lat: 35.7219, lng: 51.3347, source: 'snapp' }, okalaLoggedIn: false };
     case 'compare': {
-      const items = msg.lines.map((l) => l.trim()).filter(Boolean).map((l) => ITEMS[l] ?? ITEMS['نارنگی']);
-      const totals = { snapp: { sum: 0, missing: 0 }, snappfood: { sum: 0, missing: 0 }, okala: { sum: 0, missing: 0 }, digikala: { sum: 0, missing: 0 } };
+      const lookup = injected?.items ?? ITEMS;
+      const items = msg.lines.map((l) => l.trim()).filter(Boolean).map((l) => lookup[l] ?? lookup['نارنگی'] ?? ITEMS['نارنگی']);
+      const totals = {};
+      for (const it of items) for (const k of Object.keys(it.sources)) totals[k] ??= { sum: 0, missing: 0 };
       let mixed = 0;
       for (const it of items) {
-        for (const [k, r] of Object.entries(it.sources)) r.status === 'ok' ? (totals[k].sum += r.cost) : (totals[k].missing += 1);
+        for (const k of Object.keys(totals)) {
+          const r = it.sources[k];
+          r?.status === 'ok' ? (totals[k].sum += r.cost) : (totals[k].missing += 1);
+        }
         mixed += it.sources[it.winner].cost;
       }
       return { ok: true, result: { items, totals, mixed } };
     }
     case 'compareProduct':
-      return { ok: true, result: { ...PRODUCT, title: msg.title } };
+      return { ok: true, result: injected?.product ?? { ...PRODUCT, title: msg.title } };
     default:
       return { ok: true };
   }

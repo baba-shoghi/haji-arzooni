@@ -90,7 +90,9 @@ if (sw) {
   }
 }
 if (shot) {
-  const s = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
+  // SHOT_SCALE=2 for retina; SHOT_CLIP="x,y,w,h" (CSS px) to crop.
+  const clip = process.env.SHOT_CLIP ? (([x, y, width, height]) => ({ x, y, width, height, scale: Number(process.env.SHOT_SCALE ?? 2) }))(process.env.SHOT_CLIP.split(',').map(Number)) : undefined;
+  const s = await send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip } : {}) }, sessionId);
   writeFileSync(shot, Buffer.from(s.result.data, 'base64'));
   console.log('screenshot:', shot);
 }
