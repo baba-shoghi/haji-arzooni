@@ -22,6 +22,7 @@ const DIFFERENT_PRODUCT = new Set([
   'شور', 'ملس', 'ترشی', 'رب', 'کنسرو', 'سس', 'چیپس', 'پودر', 'خشک', 'خشک شده', 'مربا', 'کمپوت',
   'لواشک', 'برگه', 'پاستیل', 'آبنبات', 'شکلات', 'بستنی', 'نوشابه', 'نوشیدنی', 'آبمیوه', 'شربت',
   'چاشنی', 'ادویه', 'اسانس', 'رایحه', 'طعم', 'مایع', 'شامپو', 'صابون', 'زمینی', 'چکیده', 'کشک',
+  'پوره', 'سرکه', 'سرکه ای', 'اسلایس', 'سالاد',
 ]);
 
 function tokenHit(words, joined, tok) {
@@ -38,6 +39,9 @@ export function relevance(tokens, title) {
   const joined = normalizeText(title);
   const words = joined.split(' ');
   if (!words[0].startsWith(tokens[0])) return 0;
+  // Glued compounds: "خیارشور" starts with "خیار" but is pickles.
+  const glued = words[0].slice(tokens[0].length);
+  if (glued && DIFFERENT_PRODUCT.has(glued) && !tokens.some((t) => t.endsWith(glued))) return 0;
   for (const t of tokens) if (!tokenHit(words, joined, t)) return 0;
   for (const w of words) if (DIFFERENT_PRODUCT.has(w) && !tokens.includes(w)) return 0;
   return 1;
@@ -67,6 +71,14 @@ export function rankProducts(products, parsed) {
   for (const p of pool) if (p.size) kinds[p.size.kind] = (kinds[p.size.kind] || 0) + 1;
   const kind = (wantKind && kinds[wantKind] ? wantKind : null) ?? Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
   if (kind) pool = pool.filter((p) => p.size?.kind === kind);
+
+  // Drop likely listing errors (e.g. a shop typing 19,850 instead of 198,500):
+  // anything under a third of the median unit price, when there are enough results to judge.
+  const ups = pool.map((p) => p.unitPrice).filter((v) => v != null).sort((a, b) => a - b);
+  if (ups.length >= 4) {
+    const median = ups[Math.floor(ups.length / 2)];
+    pool = pool.filter((p) => p.unitPrice == null || p.unitPrice >= median / 3);
+  }
 
   // With a requested quantity, rank by what you'd actually pay for it; otherwise by unit price.
   const key = parsed.qty ? (p) => costFor(p, parsed.qty) : (p) => p.unitPrice ?? p.price;

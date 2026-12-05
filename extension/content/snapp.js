@@ -35,7 +35,8 @@
   syncLocation();
   setInterval(syncLocation, 10000);
 
-  // ---- floating button + panel ----
+  // ---- floating button + panel (top frame only, so Snapp Market embedded in Snappfood shows one) ----
+  if (window !== window.top) return;
   const btn = document.createElement('button');
   btn.className = 'gc-fab';
   btn.type = 'button';

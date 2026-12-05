@@ -2,6 +2,7 @@ import { formatToman, unitLabel } from '../core/normalize.js';
 
 const STORES = [
   { id: 'snapp', name: 'اسنپ‌مارکت', home: 'https://snapp.market/' },
+  { id: 'snappfood', name: 'اسنپ‌فود', home: 'https://snappfood.ir/' },
   { id: 'okala', name: 'اکالا', home: 'https://www.okala.com/' },
   { id: 'digikala', name: 'دیجی‌کالا', home: 'https://www.digikala.com/supermarket/' },
 ];
@@ -37,6 +38,7 @@ async function refreshStatus() {
   const stores = $('stores');
   stores.replaceChildren(
     el('span', { class: 'store' }, 'اسنپ‌مارکت ✓'),
+    el('span', { class: 'store' }, 'اسنپ‌فود ✓'),
     st.okalaLoggedIn
       ? el('span', { class: 'store' }, 'اکالا ✓')
       : el('span', { class: 'store bad' }, el('a', { href: 'https://www.okala.com/', target: '_blank' }, 'اکالا: وارد شوید')),

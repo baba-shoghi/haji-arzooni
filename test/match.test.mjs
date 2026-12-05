@@ -32,6 +32,9 @@ test('relevance rejects products where the item is only a flavor', () => {
   assert.equal(relevance(parseLine('خیار').tokens, 'مایع دستشویی کرمی داو با رایحه چای سبز و خیار'), 0);
   assert.equal(relevance(parseLine('خیار').tokens, 'خیار شور ویژه بیژن - 660 گرم'), 0);
   assert.equal(relevance(parseLine('خیار شور').tokens, 'خیار شور ویژه بیژن - 660 گرم'), 1);
+  assert.equal(relevance(parseLine('خیار').tokens, 'خیارشور ۱ کیلوگرم'), 0);
+  assert.equal(relevance(parseLine('خیارشور').tokens, 'خیارشور ۱ کیلوگرم'), 1);
+  assert.equal(relevance(parseLine('خیار').tokens, 'خیار سرکه‌ای'), 0);
   assert.equal(relevance(parseLine('گوجه فرنگی').tokens, 'رب گوجه فرنگی روژین مقدار 800 گرم'), 0);
   assert.equal(relevance(parseLine('سیب').tokens, 'سیب زمینی 1 کیلوگرمی'), 0);
   assert.equal(relevance(parseLine('ماست پرچرب').tokens, 'ماست پر چرب کاله - 1.8 کیلوگرم'), 1);
