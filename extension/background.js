@@ -14,10 +14,28 @@ async function getSettings() {
   return { loc: s.loc ?? DEFAULT_LOC, udid };
 }
 
+/** JWT expiry in ms (0 if unreadable). */
+function jwtExp(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))).exp ?? 0) * 1000;
+  } catch {
+    return 0;
+  }
+}
+const fresh = (t) => !!t && t !== 'null' && (jwtExp(t) === 0 || jwtExp(t) > Date.now() + 60_000);
+
+/**
+ * Okala login token. Sources, best first:
+ * 1) what the okala.com content script copied from the site's localStorage (most reliable),
+ * 2) okala.com cookies (tokenMS / token) as a fallback.
+ */
 async function getOkalaToken() {
+  const { okalaToken } = await chrome.storage.local.get('okalaToken');
+  if (fresh(okalaToken)) return okalaToken;
+  const cookies = await chrome.cookies.getAll({ domain: 'okala.com' });
   for (const name of ['tokenMS', 'token']) {
-    const cookies = await chrome.cookies.getAll({ domain: 'okala.com', name });
-    const c = cookies.find((x) => x.value && x.value !== 'null');
+    const c = cookies.find((x) => x.name === name && fresh(decodeURIComponent(x.value)));
     if (c) return decodeURIComponent(c.value);
   }
   return null;
@@ -32,7 +50,10 @@ async function runCompare(lines) {
     okalaToken: await getOkalaToken(),
     fetch: (u, o) => fetch(u, o),
   };
-  return compareList(lines, ctx);
+  const result = await compareList(lines, ctx);
+  // Okala rejected the token → forget it so the popup asks for login again.
+  if (ctx.okalaToken && result.items.some((it) => it.sources.okala?.code === 'auth')) await chrome.storage.local.remove('okalaToken');
+  return result;
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -45,6 +66,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'getStatus': {
         const { loc } = await getSettings();
         return { ok: true, loc, okalaLoggedIn: !!(await getOkalaToken()) };
+      }
+      case 'setOkalaToken': {
+        // Only accept it from our own content script running on okala.com.
+        const host = sender?.url ? new URL(sender.url).hostname : '';
+        if (sender?.id !== chrome.runtime.id || !/(^|\.)okala\.com$/.test(host) || !fresh(msg.token)) return { ok: false };
+        await chrome.storage.local.set({ okalaToken: msg.token });
+        return { ok: true };
       }
       case 'setLocation': {
         const { lat, lng, source } = msg;

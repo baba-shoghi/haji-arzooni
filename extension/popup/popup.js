@@ -1,4 +1,5 @@
 import { formatToman, formatSize, unitLabel, parseSize, unitPrice } from '../core/normalize.js';
+import { remaining } from '../core/deals.js';
 
 // ---------- runtime (real extension, or demo data when opened as a plain page) ----------
 const inExtension = typeof chrome !== 'undefined' && !!chrome.runtime?.id;
@@ -216,7 +217,30 @@ function header(title, badge) {
   return el('div', { class: 'r-head' }, el('h2', { title }, title), badge ? el('span', { class: 'badge' }, badge) : null);
 }
 
-/** One store card. o = { store, title, subs[], amount, per, url, win, diffPct } */
+const TONE_ICON = { flash: '⚡ ', party: '', promo: '', info: '' };
+function dealLabel(d) {
+  const left = d.endsAt ? remaining(d.endsAt) : null;
+  return `${TONE_ICON[d.tone] ?? ''}${d.label}${left ? ` ⏱ ${left}` : ''}`;
+}
+/** Badges for special offers (شگفت‌انگیز، پارتی، تخفیف…); time-limited ones count down. */
+function dealsRow(deals) {
+  const live = (deals ?? []).filter((d) => !d.endsAt || d.endsAt > Date.now());
+  if (!live.length) return null;
+  return el('div', { class: 'deals' }, live.slice(0, 3).map((d) => el('span', { class: 'deal ' + d.tone, 'data-ends': d.endsAt ?? null, 'data-label': d.label, 'data-tone': d.tone }, dealLabel(d))));
+}
+function shipLine(delivery) {
+  if (!delivery || delivery.fee == null) return null;
+  return el('div', { class: 'o-ship' + (delivery.fee === 0 ? ' free' : '') }, delivery.fee === 0 ? '🚚 ارسال رایگان' : `🚚 هزینه‌ی ارسال: ${formatToman(delivery.fee)}`);
+}
+setInterval(() => {
+  for (const n of document.querySelectorAll('.deal[data-ends]')) {
+    const d = { endsAt: Number(n.dataset.ends), label: n.dataset.label, tone: n.dataset.tone };
+    if (d.endsAt <= Date.now()) n.remove();
+    else n.textContent = dealLabel(d);
+  }
+}, 30000);
+
+/** One store card. o = { store, title, subs[], amount, per, url, win, diffPct, deals[], delivery } */
 function offerCard(o) {
   const card = el(
     'a',
@@ -230,7 +254,9 @@ function offerCard(o) {
         { class: 'o-main' },
         el('div', { class: 'o-store' }, el('span', { class: 'sdot', style: { background: o.store.color } }), o.store.name),
         el('div', { class: 'o-title', title: o.title }, o.title),
+        dealsRow(o.deals),
         ...o.subs.filter(Boolean).map((s) => el('div', { class: 'o-sub' }, s)),
+        shipLine(o.delivery),
       ),
       el(
         'div',
@@ -289,6 +315,8 @@ function groceryCards(it) {
       url: b.url,
       win: s.id === ok[0].id,
       diffPct: bestKey ? Math.round(((key - bestKey) / bestKey) * 100) : 0,
+      deals: b.deals,
+      delivery: b.delivery,
     });
   });
   return [...cards, ...bad.map((s) => mutedCard(s, it.sources[s.id]))];
@@ -393,7 +421,9 @@ function renderProduct(res) {
     return offerCard({
       store: s,
       title: o.title,
-      subs: [[o.seller && `فروشنده: ${o.seller}`, off].filter(Boolean).join(' • '), more, ref?.source === s.id ? '📍 همین سایت' : null],
+      subs: [o.seller && `فروشنده: ${o.seller}`, more, ref?.source === s.id ? '📍 همین سایت' : null],
+      deals: o.deals?.length ? o.deals : off ? [{ label: off, tone: 'promo' }] : [],
+      delivery: o.delivery,
       amount: o.price,
       url: o.url,
       win: s.id === ok[0].id,

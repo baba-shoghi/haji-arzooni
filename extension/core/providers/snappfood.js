@@ -1,5 +1,7 @@
 // Snappfood local shops (میوه‌فروشی، لبنیات، پروتئین، سوپرمارکت…) — separate from Snapp Market.
 // Cross-shop product search near the location; public. Prices in toman.
+import { deal, discountDeal, tidy } from '../deals.js';
+
 const BASE = 'https://snappfood.ir/search/api/v5/search';
 
 // Snappfood super-type ids worth comparing for groceries (restaurants/cafés excluded):
@@ -8,6 +10,13 @@ const SUPER_TYPES = '[4,6,11,24,28,29]';
 
 export const id = 'snappfood';
 export const name = 'اسنپ‌فود';
+
+/** Vendor delivery fee in toman; -1 / missing = unknown. */
+function deliveryOf(v) {
+  if (!v || typeof v.delivery_fee !== 'number' || v.delivery_fee < 0) return null;
+  const fee = v.isDeliveryFeeHasDiscount ? v.deliveryFeeAfterDiscount : v.delivery_fee;
+  return { fee: Math.max(0, fee ?? 0) };
+}
 
 export async function search(query, ctx) {
   const u = new URL(BASE);
@@ -36,6 +45,13 @@ export async function search(query, ctx) {
       price: x.priceAfterDiscount ?? Math.max(0, x.price - (x.discount ?? 0)),
       originalPrice: x.price,
       store: x.vendor?.title,
+      deals: tidy([
+        x.is_market_party && deal('🎉 پارتی', 'party'),
+        x.hasProDiscount && x.proDiscountRatio && deal(`پرو ${Math.round(x.proDiscountRatio).toLocaleString('fa-IR')}٪`, 'promo'),
+        discountDeal(x.discountRatio ?? 0),
+        x.is_eco && deal('بهترین قیمت', 'info'),
+      ]),
+      delivery: deliveryOf(x.vendor),
       image: x.images?.[0]?.imageSrc ?? x.featured,
       url: x.vendor?.code ? `https://snappfood.ir/restaurant/menu/-r-${x.vendor.code}/` : 'https://snappfood.ir/',
     }));

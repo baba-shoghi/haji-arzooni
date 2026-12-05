@@ -1,5 +1,8 @@
 // General-merchandise shops (phones, laptops, appliances…). Each returns
-// [{ source, title, price (toman), originalPrice, seller, available, url, image }].
+// [{ source, title, price (toman), originalPrice, seller, available, url, image, deals[], delivery }].
+
+import { deal, discountDeal, tidy } from '../deals.js';
+import { digikalaDeals } from '../deals-digikala.js';
 
 export const digikala = {
   id: 'digikala',
@@ -25,6 +28,7 @@ export const digikala = {
         available: true,
         url: 'https://www.digikala.com' + (p.url?.uri ?? `/product/dkp-${p.id}/`),
         image: p.images?.main?.url?.[0],
+        deals: digikalaDeals(p.default_variant.price),
       }));
   },
 };
@@ -36,7 +40,7 @@ export const technolife = {
   // GraphQL search; public. Prices in toman.
   async search(query, ctx) {
     const gql = `query search_page_results($text: String!, $filter: filter_obj) {
-      search_page_results(text: $text, filter: $filter) { results { name code normal_price discounted_price available image } } }`;
+      search_page_results(text: $text, filter: $filter) { results { name code normal_price discounted_price available image deadline marketing_group free_delivery } } }`;
     const res = await ctx.fetch('https://www.technolife.com/searchapi', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -56,9 +60,19 @@ export const technolife = {
         available: true,
         url: `https://www.technolife.com/product-${String(p.code).replace(/\D/g, '')}`,
         image: p.image ? 'https://www.technolife.com' + p.image : undefined,
+        deals: technolifeDeals(p),
+        delivery: p.free_delivery ? { fee: 0 } : null,
       }));
   },
 };
 
-// Snapp Shop: API not inspected yet (site blocks non-Iranian IPs). Added once verified.
+function technolifeDeals(p) {
+  const ends = Number(p.deadline) || 0;
+  const live = ends > Date.now();
+  return tidy([
+    p.marketing_group && deal(p.marketing_group, live ? 'flash' : 'promo', live ? ends : undefined),
+    discountDeal(p.normal_price > 0 ? (1 - (p.discounted_price || p.normal_price) / p.normal_price) * 100 : 0),
+  ]);
+}
+
 export const PRODUCT_PROVIDERS = [digikala, technolife];

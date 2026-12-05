@@ -5,6 +5,7 @@
 // product ids per weight (e.g. 500 g and 1 kg). The weight lives in the product details
 // (catalog/pdp → variants[].variation), fetched once per product id and cached.
 import { parseSize } from '../normalize.js';
+import { discountDeal, tidy } from '../deals.js';
 
 const API = 'https://apigateway.okala.com/api/';
 const SEARCH = API + 'unicorn/v2/cumulative/search/nearby-exact';
@@ -52,6 +53,7 @@ export async function search(query, ctx) {
   const { data } = await getJson(ctx, u);
 
   const storeName = Object.fromEntries((data?.stores ?? []).map((s) => [s.storeId, s.storeName]));
+  const storeFee = Object.fromEntries((data?.stores ?? []).map((s) => [s.storeId, typeof s.deliveryPrice === 'number' ? s.deliveryPrice / 10 : null]));
   const products = (data?.products ?? []).filter((p) => p.stores?.some((s) => s.hasQuantity !== false));
 
   // Look up weights for unsized products (≤ ~10 per search, cached across searches).
@@ -74,6 +76,8 @@ export async function search(query, ctx) {
         price: rial / 10,
         originalPrice: s.price / 10,
         store: storeName[s.storeId],
+        deals: tidy([s.isShowDiscount !== false && s.price > rial ? discountDeal((1 - rial / s.price) * 100) : null]),
+        delivery: storeFee[s.storeId] == null ? null : { fee: storeFee[s.storeId] },
         image: p.image,
         defaultSize: sizes.get(p.id) ?? undefined,
         url: `https://www.okala.com/store/${s.storeId}/product/${p.id}`,

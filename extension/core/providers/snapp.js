@@ -1,4 +1,6 @@
 // Snapp Market (snapp.market / Snappfood supermarket). Public, location-based. Prices in toman.
+import { deal, discountDeal, tidy } from '../deals.js';
+
 const BASE = 'https://svc.snapp.market/mobile/v3/product-vendors/search';
 const APP_VERSION = '1.404.107';
 
@@ -30,6 +32,7 @@ export async function search(query, ctx) {
     price: Math.max(0, (x.price ?? 0) - (x.discount ?? 0)),
     originalPrice: x.price,
     image: x.images?.[0]?.thumb,
+    deals: tidy([discountDeal(x.discountRatio ?? 0), ...(x.badges ?? []).filter((b) => b.active !== false && b.name).map((b) => deal(b.name, 'info'))]),
     url: `https://snapp.market/search?query=${encodeURIComponent(x.title)}`,
   }));
 }

@@ -1,5 +1,7 @@
 // Digikala Supermarket (Fresh). Uses the browser's digikala.com cookies (address/warehouse,
 // bot-check). Prices come in rial → converted to toman.
+import { digikalaDeals } from '../deals-digikala.js';
+
 const BASE = 'https://api.digikala.com/fresh/v1/search/';
 
 export const id = 'digikala';
@@ -20,6 +22,7 @@ export async function search(query, ctx) {
       price: p.default_variant.price.selling_price / 10,
       originalPrice: p.default_variant.price.rrp_price / 10,
       image: p.images?.main?.url?.[0],
+      deals: digikalaDeals(p.default_variant.price),
       url: 'https://www.digikala.com' + (p.url?.uri ?? `/product/dkp-${p.id}/`),
     }));
 }

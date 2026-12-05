@@ -2,9 +2,9 @@
 // Shapes match background.js replies; numbers are real prices seen on 2026-11-30.
 const kg = (v) => ({ kind: 'mass', value: v });
 
-function offer(title, price, size, store, packs = 1, minPack = null) {
+function offer(title, price, size, store, packs = 1, minPack = null, extra = {}) {
   const unitPrice = size ? (price * 1000) / size.value : null;
-  return { status: 'ok', best: { title, price, size, unitPrice, store, url: '#' }, packs, minPack, cost: price * packs };
+  return { status: 'ok', best: { title, price, size, unitPrice, store, url: '#', ...extra }, packs, minPack, cost: price * packs };
 }
 
 const ITEMS = {
@@ -14,10 +14,10 @@ const ITEMS = {
     byUnit: true,
     winner: 'snappfood',
     sources: {
-      snapp: offer('نارنگی پاکستانی 1 کیلوگرمی', 189000, kg(1000)),
-      snappfood: offer('نارنگی 1 کیلوگرم', 230000 * 0.7, kg(1000), 'سوپر میوه فروشی گیشا', 1, { size: kg(500), price: 80500 }),
+      snapp: offer('نارنگی پاکستانی 1 کیلوگرمی', 189000, kg(1000), null, 1, null, { deals: [{ label: '۱۰٪ تخفیف', tone: 'promo' }, { label: 'کالابرگ', tone: 'info' }] }),
+      snappfood: offer('نارنگی 1 کیلوگرم', 230000 * 0.7, kg(1000), 'سوپر میوه فروشی گیشا', 1, { size: kg(500), price: 80500 }, { deals: [{ label: '🎉 پارتی', tone: 'party' }, { label: '۳۰٪ تخفیف', tone: 'promo' }], delivery: { fee: 79000 } }),
       okala: { status: 'error', code: 'auth', message: 'برای اکالا یک‌بار در okala.com وارد شوید' },
-      digikala: offer('نارنگی ژاپنی Fresh وزن 1 کیلوگرم', 211200, kg(1000)),
+      digikala: offer('نارنگی ژاپنی Fresh وزن 1 کیلوگرم', 211200, kg(1000), null, 1, null, { deals: [{ label: 'پیشنهاد شگفت انگیز', tone: 'flash', endsAt: Date.now() + 13459e3 }, { label: '۲۷٪ تخفیف', tone: 'promo' }] }),
     },
   },
   '2 کیلو گوجه فرنگی': {
@@ -37,11 +37,11 @@ const ITEMS = {
 const PRODUCT = {
   title: 'گوشی سامسونگ Galaxy A55 ظرفیت 256 گیگابایت رم 8 گیگابایت',
   sources: {
-    digikala: { status: 'ok', offers: [{ title: 'گوشی موبایل سامسونگ مدل Galaxy A55 دو سیم کارت ظرفیت 256 گیگابایت و رم 8 گیگابایت - ویتنام', price: 163000000, originalPrice: 168000000, seller: 'فناوری یاری آرتمیس', url: '#' }] },
+    digikala: { status: 'ok', offers: [{ title: 'گوشی موبایل سامسونگ مدل Galaxy A55 دو سیم کارت ظرفیت 256 گیگابایت و رم 8 گیگابایت - ویتنام', price: 163000000, originalPrice: 168000000, seller: 'فناوری یاری آرتمیس', url: '#', deals: [{ label: 'شگفت‌انگیز سفارشی', tone: 'flash', endsAt: Date.now() + 15251e3 }, { label: '۳٪ تخفیف', tone: 'promo' }] }] },
     technolife: {
       status: 'ok',
       offers: [
-        { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت - ویتنام', price: 159000000, originalPrice: 159650000, seller: 'تکنولایف', url: '#' },
+        { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت - ویتنام', price: 159000000, originalPrice: 159650000, seller: 'تکنولایف', url: '#', deals: [{ label: 'تکنوآف', tone: 'flash', endsAt: Date.now() + 72358e3 }], delivery: { fee: 0 } },
         { title: 'گوشی موبايل سامسونگ گلکسی A55 5G ظرفیت 256 گیگابایت رم 8 گیگابایت', price: 161900000, originalPrice: 162900000, seller: 'تکنولایف', url: '#' },
       ],
     },

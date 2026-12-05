@@ -180,6 +180,15 @@ textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(16, 185,
 :root[data-theme='dark'] .offer.win .o-price .amt, :root[data-theme='dark'] .offer.win .o-price .amt small { color: #34d399; }
 .o-price .per { font-size: 10px; color: var(--muted); margin-top: 1px; }
 .diff { margin-top: 4px; padding: 1px 6px; border-radius: 6px; background: var(--rose-soft); color: var(--rose); font-size: 10px; font-weight: 700; }
+.deals { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.deal { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1.7; white-space: nowrap; }
+.deal.flash { background: linear-gradient(to left, #ef4444, #f97316); color: #fff; box-shadow: 0 1px 4px rgba(239, 68, 68, 0.3); }
+.deal.party { background: linear-gradient(to left, #8b5cf6, #ec4899); color: #fff; }
+.deal.promo { background: #fff7ed; color: #c2410c; border: 1px solid rgba(251, 146, 60, 0.45); }
+.deal.info { background: var(--chip); color: var(--muted); }
+:root[data-theme='dark'] .deal.promo { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
+.o-ship { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.o-ship.free { color: var(--brand-ink); font-weight: 600; }
 .o-msg { font-size: 11px; color: var(--muted); }
 .login-btn { flex: none; padding: 6px 12px; border-radius: 12px; background: var(--card); color: var(--amber-ink); border: 1px solid rgba(252, 211, 77, 0.8); font-size: 11px; font-weight: 700; text-decoration: none; }
 .login-btn:hover { background: var(--amber-soft); }

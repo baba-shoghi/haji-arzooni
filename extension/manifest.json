@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "مقایسه قیمت سوپرمارکت",
   "short_name": "مقایسه قیمت",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "مقایسه قیمت سوپرمارکت (اسنپ‌مارکت، اسنپ‌فود، اکالا، دیجی‌کالا) و کالای دیجیتال (دیجی‌کالا، تکنولایف) برای لوکیشن شما",
   "action": {
     "default_popup": "popup/popup.html",
@@ -62,6 +62,16 @@
       ],
       "css": [
         "content/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.okala.com/*",
+        "https://okala.com/*"
+      ],
+      "js": [
+        "content/okala.js"
       ],
       "run_at": "document_idle"
     }
