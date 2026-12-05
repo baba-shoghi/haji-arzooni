@@ -9,9 +9,9 @@
 افزونه‌ی کروم برای مقایسه‌ی لحظه‌ای قیمت میان فروشگاه‌های آنلاین ایران:
 سوپرمارکت‌ها، میوه‌فروشی‌ها و لبنیاتی‌های محله، و فروشگاه‌های کالای دیجیتال.
 
-![نسخه](https://img.shields.io/badge/نسخه-0.5.6-10b981?style=flat-square)
+![version](https://img.shields.io/badge/version-0.5.6-10b981?style=flat-square)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-0d9488?style=flat-square&logo=googlechrome&logoColor=white)
-![بدون سرور](https://img.shields.io/badge/بدون_سرور-همه‌چیز_در_مرورگر_شما-f97316?style=flat-square)
+![no server](https://img.shields.io/badge/no_server-runs_in_your_browser-f97316?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)
 
 <img src="docs/images/hero.png" alt="پنجره‌ی ارزون: حالت سوپرمارکت (روشن و تاریک) و حالت کالای دیجیتال" width="100%">
