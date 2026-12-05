@@ -37,7 +37,7 @@ export async function search(query, ctx) {
           b.is_kalabarg && deal('کالابرگ', 'info'),
         ]),
         delivery: typeof fee === 'number' ? { fee: fee / 10 } : null,
-        url: `https://www.digikalajet.com/product/${x.id}`,
+        url: `https://www.digikalajet.com/search?${new URLSearchParams({ q: x.title?.trim() ?? '', ...(x.shop?.id ? { shopId: String(x.shop.id) } : {}), gc_pdp: '1' })}`,
       };
     });
 }

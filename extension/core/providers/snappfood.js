@@ -6,6 +6,7 @@
 // (search/api/v2/food-party per super type), mark matching results with the real party
 // price + end time, and add party items the search missed.
 import { deal, discountDeal, tidy } from '../deals.js';
+import { menuIndex, productUrl as menuProductUrl } from '../snappfood-menu.js';
 
 const BASE = 'https://snappfood.ir/search/api/v5/search';
 const PARTY = 'https://snappfood.ir/search/api/v2/food-party';
@@ -92,6 +93,32 @@ function partyDeals(p) {
     p.remaining > 0 && p.remaining <= 5 && deal(`فقط ${p.remaining.toLocaleString('fa-IR')} عدد مونده`, 'info'),
     p.perOrder > 0 && deal(`حداکثر ${p.perOrder.toLocaleString('fa-IR')} در هر سفارش`, 'info'),
   ];
+}
+
+/**
+ * Check the best few (ranked) offers against their shop's live menu: drop ones that are no
+ * longer on the menu or disabled (search index is stale), and give the rest a direct link.
+ */
+export async function validate(ranked, ctx, { max = 3 } = {}) {
+  const out = [];
+  let checked = 0;
+  for (const o of ranked) {
+    if (checked >= max || !o.open?.vendor) {
+      out.push(o);
+      continue;
+    }
+    checked++;
+    let v;
+    try {
+      v = (await menuIndex(o.open.vendor, ctx))?.get(String(o.open.variation));
+    } catch {
+      out.push(o); // menu unavailable → keep as is
+      continue;
+    }
+    if (!v || !v.active) continue; // not buyable right now
+    out.push({ ...o, url: menuProductUrl(o.open.vendor, v.productId), open: undefined });
+  }
+  return out;
 }
 
 export async function search(query, ctx) {

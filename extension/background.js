@@ -149,7 +149,7 @@ async function probeInner(msg) {
 }
 
 // Exposed for debugging from the service-worker console / e2e tests.
-self.__gc = { okalaDiag, getOkalaToken, runCompare, probe };
+self.__gc = { okalaDiag, getOkalaToken, runCompare, probe, compareProduct, resolveOfferUrl, getSettings, tfetch };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {

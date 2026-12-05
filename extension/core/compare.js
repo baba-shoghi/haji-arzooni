@@ -25,7 +25,9 @@ function smallestPack(ranked) {
 async function searchProvider(p, parsed, ctx) {
   try {
     const raw = await p.search(parsed.query, ctx);
-    const ranked = rankProducts(raw, parsed);
+    let ranked = rankProducts(raw, parsed);
+    // Providers whose search can be stale double-check their best offers (e.g. Snappfood menus).
+    if (p.validate && ranked.length) ranked = await p.validate(ranked, ctx);
     if (!ranked.length) return { status: 'none' };
     const best = ranked[0];
     return {

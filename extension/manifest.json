@@ -95,6 +95,15 @@
         "content/panel.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.digikalajet.com/*"
+      ],
+      "js": [
+        "content/jet-open.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
