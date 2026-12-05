@@ -241,10 +241,26 @@ setInterval(() => {
 }, 30000);
 
 /** One store card. o = { store, title, seller, subs[], amount, before, offPct, per, url, win, diffPct, deals[], delivery } */
+const ARROW = 'M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25';
+
+/** Open the product in its own shop (background resolves deep links, e.g. Snappfood). */
+async function openOffer(o, btn) {
+  if (!o.url) return;
+  if (!inExtension) return window.open(o.url, '_blank', 'noopener');
+  btn?.classList.add('busy');
+  try {
+    const r = await send({ type: 'openOffer', url: o.url, open: o.open });
+    if (!r?.ok) window.open(o.url, '_blank', 'noopener');
+  } finally {
+    btn?.classList.remove('busy');
+  }
+}
+
 function offerCard(o) {
+  const cta = el('button', { type: 'button', class: 'cta-shop' + (o.win ? ' primary' : '') }, el('span', {}, `مشاهده و خرید در ${o.store.name}`), svg(ARROW));
   const card = el(
-    'a',
-    { class: 'offer' + (o.win ? ' win' : ''), href: o.url, target: '_blank', rel: 'noreferrer' },
+    'div',
+    { class: 'offer' + (o.win ? ' win' : ''), role: 'link', tabindex: '0', title: `باز کردن در ${o.store.name}` },
     o.win ? el('div', { class: 'trophy' }, '🏆 بهترین قیمت') : null,
     el(
       'div',
@@ -269,7 +285,10 @@ function offerCard(o) {
         !o.win && o.diffPct > 0 ? el('span', { class: 'diff' }, `+${fa(o.diffPct)}٪`) : null,
       ),
     ),
+    cta,
   );
+  card.addEventListener('click', () => openOffer(o, cta));
+  card.addEventListener('keydown', (e) => e.key === 'Enter' && openOffer(o, cta));
   return card;
 }
 
@@ -320,6 +339,7 @@ function groceryCards(it) {
       offPct: discounted ? pct(b.originalPrice, b.price) : 0,
       per: it.byUnit && b.unitPrice != null ? unitLabel(b.size.kind) : it.qty ? `برای ${it.qty.kind === 'count' ? fa(it.qty.value) + ' عدد' : formatSize(it.qty)}` : null,
       url: b.url,
+      open: b.open,
       win: s.id === ok[0].id,
       diffPct: bestKey ? Math.round(((key - bestKey) / bestKey) * 100) : 0,
       deals: b.deals,

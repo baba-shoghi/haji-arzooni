@@ -63,7 +63,7 @@ export async function search(query, ctx) {
         ...(x.badges ?? []).filter((b) => b.active !== false && b.name).map((b) => deal(b.name, 'info')),
       ]),
       delivery: typeof v?.deliveryFee === 'number' ? { fee: v.deliveryFee } : null,
-      url: `https://snapp.market/search?query=${encodeURIComponent(x.title)}`,
+      url: `https://snapp.market/product/${encodeURIComponent(x.title)}/${x.id}`,
     };
   });
 }

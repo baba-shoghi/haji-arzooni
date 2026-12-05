@@ -161,6 +161,7 @@ textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(16, 185,
 .badge { flex: none; font-size: 11px; color: var(--muted); background: var(--chip); padding: 2px 10px; border-radius: 999px; }
 .cards { display: flex; flex-direction: column; gap: 10px; }
 
+.offer { cursor: pointer; }
 .offer { display: block; text-decoration: none; color: inherit; border-radius: 16px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); transition: background 0.15s; }
 .offer:hover { background: var(--chip); }
 .offer.win { background: var(--win-bg); border: 2px solid var(--brand-border); }
@@ -193,6 +194,12 @@ textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(16, 185,
 :root[data-theme='dark'] .deal.promo { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
 .o-ship { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .o-ship.free { color: var(--brand-ink); font-weight: 600; }
+.cta-shop { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; transition: background 0.15s, border-color 0.15s; }
+.cta-shop:hover { background: var(--chip); }
+.cta-shop svg { width: 14px; height: 14px; transform: scaleX(-1); }
+.cta-shop.primary { border: 0; background: linear-gradient(to left, #059669, #0d9488); color: #fff; box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.35); }
+.cta-shop.primary:hover { filter: brightness(1.06); background: linear-gradient(to left, #059669, #0d9488); }
+.cta-shop.busy { opacity: 0.6; pointer-events: none; }
 .o-msg { font-size: 11px; color: var(--muted); }
 .login-btn { flex: none; padding: 6px 12px; border-radius: 12px; background: var(--card); color: var(--amber-ink); border: 1px solid rgba(252, 211, 77, 0.8); font-size: 11px; font-weight: 700; text-decoration: none; }
 .login-btn:hover { background: var(--amber-soft); }

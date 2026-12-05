@@ -1,6 +1,7 @@
 // Service worker: owns all cross-site requests (host_permissions bypass CORS here),
 // keeps settings, and exposes a "compare" message for the popup / in-page panel.
 import { compareList, compareProduct } from './core/compare.js';
+import { resolveOfferUrl } from './core/links.js';
 
 const DEFAULT_LOC = { lat: 35.7219, lng: 51.3347, source: 'default' }; // Tehran
 
@@ -66,6 +67,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'getStatus': {
         const { loc } = await getSettings();
         return { ok: true, loc, okalaLoggedIn: !!(await getOkalaToken()) };
+      }
+      case 'openOffer': {
+        // Open the product in its own shop (Snappfood links are resolved here first).
+        const { loc } = await getSettings();
+        const url = await resolveOfferUrl({ url: msg.url, open: msg.open }, { lat: loc.lat, lng: loc.lng, fetch: (u, o) => fetch(u, o) });
+        if (!/^https:\/\//.test(url ?? '')) return { ok: false };
+        await chrome.tabs.create({ url });
+        return { ok: true, url };
       }
       case 'setOkalaToken': {
         // Only accept it from our own content script running on okala.com.

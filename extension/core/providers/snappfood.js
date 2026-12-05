@@ -54,5 +54,7 @@ export async function search(query, ctx) {
       delivery: deliveryOf(x.vendor),
       image: x.images?.[0]?.imageSrc ?? x.featured,
       url: x.vendor?.code ? `https://snappfood.ir/restaurant/menu/-r-${x.vendor.code}/` : 'https://snappfood.ir/',
+      // Search returns only the variation id; the product page needs the product id → resolved on click.
+      open: x.vendor?.code ? { kind: 'snappfood', vendor: x.vendor.code, variation: x.id } : undefined,
     }));
 }

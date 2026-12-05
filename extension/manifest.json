@@ -27,6 +27,7 @@
     "https://svc.snapp.market/*",
     "https://snapp.market/*",
     "https://snappfood.ir/*",
+    "https://apigw.snappfood.ir/*",
     "https://apigateway.okala.com/*",
     "https://*.okala.com/*",
     "https://api.digikala.com/*",
