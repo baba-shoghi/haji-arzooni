@@ -134,6 +134,35 @@
     }
   }
 
+  // Product page: a «مقایسه» pill next to each size row's «افزودن» (that row's size & price as ref).
+  function addPdpButtons(pdp) {
+    const adds = [...document.querySelectorAll('[data-testid="AddProductButton"]')].filter(
+      (b) => !b.dataset.gc && !b.closest('[data-testid^="ProductCard-p:"], [data-testid^="ProductCarouselCard-p:"]'),
+    );
+    for (const add of adds) {
+      add.dataset.gc = '1';
+      // Walk up to the row that holds this variant's size + price.
+      let row = add.parentElement;
+      let offer = null;
+      for (let i = 0; i < 6 && row; i++, row = row.parentElement) {
+        offer = firstOffer(row);
+        if (offer?.size) break;
+      }
+      const anchor = add.parentElement?.parentElement ?? add; // wrapper around «افزودن»
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gc-inline-btn';
+      b.textContent = 'مقایسه';
+      b.title = `مقایسه قیمت «${pdp.name}» در فروشگاه‌های دیگر`;
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openPanel(pdp.name, offer && { ...offer, title: pdp.name, store: vendorName() });
+      });
+      anchor.parentElement.insertBefore(b, anchor);
+    }
+  }
+
   // The menu is a virtualized list → re-scan as cards mount. Also relabel the FAB on product pages.
   let scheduled = false;
   new MutationObserver(() => {
@@ -141,10 +170,16 @@
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
-      addCardButtons();
-      const pdp = pdpProduct();
-      btn.textContent = pdp ? `مقایسه «${pdp.name}»` : 'مقایسه قیمت';
+      refresh();
     });
   }).observe(document.body, { childList: true, subtree: true });
-  addCardButtons();
+
+  function refresh() {
+    addCardButtons();
+    const pdp = pdpProduct();
+    if (pdp) addPdpButtons(pdp);
+    const label = pdp ? `مقایسه «${pdp.name}»` : 'مقایسه قیمت';
+    if (btn.textContent !== label) btn.textContent = label;
+  }
+  refresh();
 })();
